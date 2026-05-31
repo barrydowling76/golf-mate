@@ -1,0 +1,14 @@
+{
+  "name": "Golf Mate",
+  "short_name": "Golf Mate",
+  "description": "Play. Track. Get roasted.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f7a47",
+  "theme_color": "#0f7a47",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0f7a47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Golf Mate</title>
+<style>
+  :root{
+    --green:#0f7a47;--green-dark:#0a5733;--green-soft:#e6f3ec;--lime:#9fe870;
+    --ink:#10241a;--muted:#6b7d74;--bg:#f4f7f5;--card:#fff;--line:#e4ebe7;
+    --sand:#f3ead7;--bad:#d6453a;--gold:#e0a800;--shadow:0 10px 30px rgba(16,36,26,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink)}
+  #app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;
+    padding:env(safe-area-inset-top) 0 0}
+  .pad{padding:22px 20px 110px}
+  h1{font-size:27px;margin:0 0 4px;letter-spacing:-.5px}
+  h2{font-size:20px;margin:0 0 12px;letter-spacing:-.3px}
+  p{line-height:1.5;color:var(--muted);margin:0 0 14px}
+  .muted{color:var(--muted)} .center{text-align:center}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:none;
+    border-radius:18px;padding:18px;font-size:18px;font-weight:800;background:var(--green);color:#fff;
+    cursor:pointer;box-shadow:var(--shadow);transition:transform .08s;font-family:inherit}
+  .btn:active{transform:scale(.97)}
+  .btn.lime{background:var(--lime);color:var(--ink)} .btn.dark{background:var(--ink)}
+  .btn.ghost{background:#fff;color:var(--green);border:2px solid var(--line);box-shadow:none}
+  .btn.sm{padding:13px;font-size:15px;border-radius:14px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+  .field input,.field select{width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;
+    font-size:17px;background:#fff;color:var(--ink);outline:none;font-family:inherit}
+  .field input:focus,.field select:focus{border-color:var(--green)}
+  .row{display:flex;gap:12px}.row>*{flex:1}
+  .card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-soft);color:var(--green-dark);
+    font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px}
+  .label-strip{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:800;color:var(--muted);margin:22px 0 10px}
+  .back{display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--green);
+    font-weight:800;font-size:15px;cursor:pointer;margin-bottom:8px;padding:4px 0;font-family:inherit}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  a{color:var(--green);font-weight:700}
+
+  /* hero */
+  .hero{background:linear-gradient(165deg,#0a5733,#0f7a47);color:#fff;padding:64px 26px 38px;text-align:center;
+    border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+  .hero .ball{position:absolute;width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#cfe9d8 70%);opacity:.12;right:-70px;top:-50px}
+  .hero h1{font-size:38px;color:#fff;letter-spacing:-1px} .hero .tag{color:#cdeed9;font-size:16px;margin-top:4px}
+
+  /* home */
+  .greet{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .avatar{width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  .hcap-card{background:linear-gradient(135deg,var(--ink),#1c4030);color:#fff;border-radius:20px;padding:18px;
+    box-shadow:var(--shadow);margin-bottom:16px}
+  .hcap-row{display:flex;justify-content:space-between;text-align:center}.hcap-row>div{flex:1}
+  .hcap-row .n{font-size:30px;font-weight:800;color:var(--lime)}
+  .hcap-row .l{font-size:11px;color:#bcd;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .stat .n{font-size:28px;font-weight:800;color:var(--green)}
+  .stat .l{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+
+  /* course list */
+  .course{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px;
+    margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent}
+  .course:active{border-color:var(--green)}
+  .course .thumb{width:54px;height:54px;border-radius:14px;flex:none;
+    background:linear-gradient(135deg,#0f7a47,#9fe870);display:flex;align-items:center;justify-content:center;font-size:24px}
+  .course .nm{font-weight:800;font-size:16px}.course .sub{font-size:13px;color:var(--muted)}
+
+  /* round / scoring */
+  .holehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .holehead .big{font-size:24px;font-weight:800}
+  .holehead .meta{font-size:13px;color:var(--muted);font-weight:700;text-align:right}
+  .dist-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+  .dist{background:#fff;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+  .dist .n{font-size:26px;font-weight:800;line-height:1}.dist .l{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-top:3px}
+  .dist.mid{background:var(--green);color:#fff}.dist.mid .l{color:#cdeed9}
+  .gpsnote{font-size:11px;color:var(--muted);text-align:center;margin:-6px 0 14px}
+  .club-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:6px}
+  .club{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;
+    font-size:15px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit}
+  .club small{font-size:9px;color:var(--muted);font-weight:700}
+  .club{transition:transform .1s, background .15s, border-color .15s, color .15s}
+  .club:active{transform:scale(.95)}
+  .club.flash{background:var(--green);color:#fff;border-color:var(--green);transform:scale(1.06);
+    box-shadow:0 6px 18px rgba(15,122,71,.4)}
+  .club.flash small{color:#cdeed9}
+  .club.flash::after{content:'✓';position:absolute;top:4px;right:6px;font-size:11px}
+  .club{position:relative}
+  .shotcount{transition:transform .15s}
+  .shotcount.pop{transform:scale(1.18)}
+  /* tee-shot quick sheet */
+  .sheet{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+    background:rgba(16,36,26,.45);display:none;align-items:flex-end;z-index:80}
+  .sheet.show{display:flex}
+  .sheet-card{background:#fff;width:100%;border-radius:24px 24px 0 0;
+    padding:22px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:slideup .25s}
+  @keyframes slideup{from{transform:translateY(60px)}to{transform:none}}
+  .sheet-title{font-weight:800;font-size:18px;margin-bottom:2px}
+  .sheet-sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .sheet-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sheet-opts button{padding:18px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:800;
+    font-size:16px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .sheet-opts button.hit{border-color:var(--green);color:var(--green-dark);background:var(--green-soft)}
+  .sheet-opts button:active{transform:scale(.97)}
+  .sheet-skip{margin-top:12px;width:100%;background:none;border:none;color:var(--muted);font-weight:700;
+    font-size:14px;padding:10px;cursor:pointer;font-family:inherit}
+  .teeind{width:100%;padding:16px;border:2px solid var(--line);border-radius:14px;font-size:16px;background:#fff;
+    color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;font-weight:700}
+  .teeind.unset{color:var(--muted);font-weight:600}
+  .shotlog{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;min-height:8px}
+  .shotlog .chip{background:var(--green-soft);color:var(--green-dark);font-weight:700;font-size:13px;
+    padding:7px 11px;border-radius:999px;display:flex;align-items:center;gap:7px}
+  .shotlog .chip b{cursor:pointer;color:var(--bad)}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 14px}
+  .stepper button{width:58px;height:58px;border-radius:50%;border:none;background:var(--ink);color:#fff;
+    font-size:28px;font-weight:800;cursor:pointer;font-family:inherit}
+  .stepper button.minus{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .stepper .val{text-align:center}.stepper .val .big{font-size:50px;font-weight:800;line-height:1}
+  .stepper .val .sub{font-size:13px;color:var(--muted);font-weight:700}
+  .holenav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+  .holenav::-webkit-scrollbar{display:none}
+  .holenav button{flex:none;width:40px;height:40px;border-radius:11px;border:2px solid var(--line);
+    background:#fff;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit;position:relative}
+  .holenav button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  .holenav button.done{border-color:var(--green)}
+  .holenav button.done::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+    width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .holenav button.on.done::after{background:#fff}
+  .seg{display:flex;background:#e9efeb;border-radius:12px;padding:4px;margin-bottom:12px}
+  .seg button{flex:1;border:none;background:none;padding:11px;border-radius:9px;font-weight:800;font-size:13px;
+    color:var(--muted);cursor:pointer;font-family:inherit}
+  .seg button.on{background:#fff;color:var(--green);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+  /* scorecard table */
+  .sc{width:100%;border-collapse:collapse;font-size:13px}
+  .sc th,.sc td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}
+  .sc th{color:var(--muted);font-size:11px;text-transform:uppercase}
+  .sc .lab{text-align:left;font-weight:800;color:var(--muted);font-size:11px;text-transform:uppercase}
+  .sc td.s{font-weight:800}
+  .sc .ud{box-shadow:inset 0 0 0 2px var(--bad);border-radius:50%}
+  .sc .par{color:var(--green);box-shadow:inset 0 0 0 2px var(--green);border-radius:50%}
+  .sc .bird{color:#fff;background:var(--green);border-radius:50%}
+
+  /* summary */
+  .summary-card{background:linear-gradient(165deg,#10241a,#1c4030);color:#fff;border-radius:24px;padding:22px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .summary-card .grade{font-size:64px;font-weight:800;color:var(--lime);line-height:.9}
+  .summary-card .quip{font-size:16px;line-height:1.55;color:#eafff1;font-weight:600;margin:14px 0}
+  .summary-card .roast{font-size:14px;line-height:1.55;color:#cfe9d8;margin-bottom:9px}
+  .summary-card .roast b{color:#fff}
+  .summary-card .line{border-top:1px solid rgba(255,255,255,.15);padding-top:14px;margin-top:6px}
+  .wm{position:absolute;font-size:190px;right:-30px;bottom:-55px;opacity:.06}
+  .share-row{display:flex;gap:10px;margin-top:16px}
+
+  /* group */
+  .group-head{background:linear-gradient(135deg,#0f7a47,#0a5733);color:#fff;border-radius:20px;padding:18px;
+    box-shadow:var(--shadow);margin-bottom:16px}
+  .group-head .nm{font-size:21px;font-weight:800}
+  .group-head .sub{color:#cdeed9;font-size:13px;margin-top:2px}
+  .invite{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:12px;
+    padding:10px 12px;margin-top:12px;font-weight:800;letter-spacing:2px;font-size:15px}
+  .invite button{margin-left:auto;background:var(--lime);color:var(--ink);border:none;border-radius:9px;
+    padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;letter-spacing:0}
+  .member{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:11px 14px;
+    margin-bottom:9px;box-shadow:var(--shadow)}
+  .member .rank{width:22px;font-weight:800;color:var(--muted);text-align:center}
+  .member .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#fff;font-size:15px;flex:none}
+  .member .info{flex:1}.member .info .n{font-weight:800;font-size:15px}.member .info .s{font-size:12px;color:var(--muted)}
+  .member .score{font-weight:800;font-size:17px;color:var(--green)}
+  .feed-item{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .feed-item .who{font-weight:800;font-size:14px;margin-bottom:4px}
+  .feed-item .grade{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-weight:800;
+    font-size:12px;padding:2px 8px;border-radius:6px;margin-left:6px}
+  .feed-item .txt{font-size:14px;color:var(--ink);line-height:1.45}
+  .feed-item .react{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .feed-item .react button{font-size:13px;background:var(--bg);padding:5px 11px;border-radius:999px;font-weight:700;
+    border:none;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .feed-item .react button:active{transform:scale(.94)}
+
+  /* insights */
+  .leak-hero{background:linear-gradient(165deg,#10241a,#1c4030);color:#fff;border-radius:20px;padding:20px;
+    box-shadow:var(--shadow);margin-bottom:16px}
+  .leak-hero .lost{font-size:42px;line-height:1}
+  .leak-hero .cap{color:#cdeed9;font-weight:700;font-size:13px}
+  .leak-hero .sub{color:#aebfb6;font-size:12px;margin-top:10px;line-height:1.5}
+  .sg-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .sg-row .ico{width:32px;height:32px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--green-soft)}
+  .sg-row .body{flex:1}
+  .sg-row .top{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:5px}
+  .sg-row .v.bad{color:var(--bad)} .sg-row .v.good{color:var(--green)}
+  .sg-track{position:relative;height:11px;background:#eef3f0;border-radius:6px}
+  .sg-track .zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#cfd8d3}
+  .sg-track .barL{position:absolute;right:50%;top:0;bottom:0;background:linear-gradient(90deg,#f0a23a,#d6453a);border-radius:6px 0 0 6px}
+  .sg-track .barR{position:absolute;left:50%;top:0;bottom:0;background:linear-gradient(90deg,#0f7a47,#9fe870);border-radius:0 6px 6px 0}
+  .insight-line{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 16px 42px}
+  .fix-card{background:var(--sand);border-radius:16px;padding:16px;margin-bottom:16px}
+  .fix-card .tagline{font-weight:800;color:#8a6d1f;font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+  .trend-mini{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .trend-mini:last-child{border-bottom:none}
+  .trend-mini .nm{font-weight:800;font-size:13px;width:96px}
+  .trend-mini .spark{flex:1;height:32px}
+  .trend-mini .delta{font-weight:800;font-size:12px;width:54px;text-align:right;font-variant-numeric:tabular-nums}
+  .delta.up{color:var(--bad)} .delta.down{color:var(--green)}
+
+  /* hole-layout map */
+  .holemap{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:#2f9e63}
+  .holemap svg{display:block;width:100%}
+  .gpschip{position:absolute;top:10px;left:10px;background:rgba(16,36,26,.78);color:#fff;font-size:12px;font-weight:700;
+    padding:7px 11px;border-radius:999px;display:flex;align-items:center;gap:7px;backdrop-filter:blur(4px);
+    cursor:pointer;border:none;font-family:inherit}
+  .gpsdot{width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(159,232,112,.7);
+    animation:pulse 1.8s infinite;flex:none}
+  .gpsdot.off{background:#f0a23a;animation:none}
+  .gpsdot.wait{background:#cdd;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(159,232,112,.6)}70%{box-shadow:0 0 0 11px rgba(159,232,112,0)}100%{box-shadow:0 0 0 0 rgba(159,232,112,0)}}
+  .mapcredit{position:absolute;bottom:9px;right:10px;background:rgba(16,36,26,.7);color:#cfe9d8;font-size:10px;
+    font-weight:700;padding:4px 8px;border-radius:999px}
+
+  /* tabbar */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:78px;
+    background:#fff;border-top:1px solid var(--line);display:flex;z-index:40;
+    box-shadow:0 -6px 24px rgba(16,36,26,.06);padding-bottom:env(safe-area-inset-bottom)}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--muted);font-size:11px;font-weight:700;cursor:pointer;background:none;border:none;font-family:inherit}
+  .tab svg{width:24px;height:24px;stroke-width:2;fill:none;stroke:currentColor}
+  .tab.on{color:var(--green)}
+  .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none}
+  .toast.show{opacity:1}
+  .banner{background:var(--sand);border-radius:14px;padding:12px 14px;font-size:13px;display:flex;gap:10px;
+    align-items:center;margin-bottom:14px}
+  .pin-in{letter-spacing:14px;text-align:center;font-size:26px!important;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DATA ===================== */
+function buildHoles(pars, yards, sis){
+  return pars.map((p,i)=>({n:i+1, par:p, yds:yards[i], si:sis[i]}));
+}
+const COURSES = [
+  { id:'bally', name:'Ballybunion — Old Course', type:'Links', emoji:'🏆',
+    holes: buildHoles(
+      [4,5,4,3,4,4,4,3,4, 4,4,4,3,5,4,4,4,5],
+      [392,445,220,326,524,364,432,153,454, 359,403,468,202,131,216,490,378,379],
+      [7,3,11,17,1,9,5,15,13, 12,8,4,16,18,10,2,6,14]) },
+  { id:'tralee', name:'Tralee Golf Club', type:'Links', emoji:'⛳️',
+    holes: buildHoles(
+      [4,4,3,4,3,4,4,5,4, 4,5,4,3,4,4,4,3,5],
+      [388,581,165,420,150,400,407,520,378, 420,540,448,170,425,206,400,160,485],
+      [9,3,17,5,15,7,1,11,13, 8,2,4,18,6,12,10,16,14]) },
+  { id:'killeen', name:'Killarney — Killeen', type:'Parkland', emoji:'🌲',
+    holes: buildHoles(
+      [4,5,4,4,3,4,4,3,5, 4,4,3,5,4,4,4,4,4],
+      [388,512,455,360,170,438,395,200,540, 420,406,158,500,425,415,300,440,372],
+      [5,11,1,13,17,3,7,15,9, 6,4,18,12,2,8,16,10,14]) },
+  { id:'killiney', name:'Killiney Golf Club', type:'Parkland', emoji:'⛰️',
+    holes: buildHoles(
+      [4,3,4,4,5,3,4,4,4],
+      [340,158,365,372,470,145,355,330,318],
+      [5,7,1,3,9,8,2,4,6]) }
+];
+const CLUBS = [['Dr','Driver'],['3w','3 wood'],['5w','5 wood'],['Hyb','Hybrid'],
+  ['4i','4 iron'],['5i','5 iron'],['6i','6 iron'],['7i','7 iron'],
+  ['8i','8 iron'],['9i','9 iron'],['PW','Pitch'],['GW','Gap'],
+  ['SW','Sand'],['LW','Lob'],['Pt','Putter'],['—','Penalty']];
+
+/* ===================== STORAGE ===================== */
+const DB = {
+  get user(){ try{return JSON.parse(localStorage.getItem('gm_user'))}catch(e){return null} },
+  set user(v){ localStorage.setItem('gm_user', JSON.stringify(v)) },
+  get history(){ try{return JSON.parse(localStorage.getItem('gm_history'))||[]}catch(e){return []} },
+  set history(v){ localStorage.setItem('gm_history', JSON.stringify(v)) },
+  get round(){ try{return JSON.parse(localStorage.getItem('gm_round'))}catch(e){return null} },
+  set round(v){ v?localStorage.setItem('gm_round', JSON.stringify(v)):localStorage.removeItem('gm_round') },
+  // NOTE: group lives on-device for now. The getters/setters are the single seam to
+  // swap for a backend (e.g. Supabase) later — replace these with API calls and the UI is unchanged.
+  get group(){ try{return JSON.parse(localStorage.getItem('gm_group'))}catch(e){return null} },
+  set group(v){ v?localStorage.setItem('gm_group', JSON.stringify(v)):localStorage.removeItem('gm_group') }
+};
+let session = !!localStorage.getItem('gm_session'); // stay signed in across opens
+
+/* ===================== CLOUD SYNC (Supabase) =====================
+   Local-first: the app works fully offline using the DB layer above.
+   Paste your Supabase project URL + anon key below and it ALSO syncs
+   players, rounds and the group feed to the cloud, and unlocks the
+   global leaderboard. Leave blank to stay local-only (default).
+   Full setup steps are in  docs/GOLF-MATE-BACKEND-SETUP.md  */
+const CONFIG = {
+  SUPABASE_URL: '',        // e.g. https://abcd1234.supabase.co
+  SUPABASE_ANON_KEY: '',   // the "anon public" key from Project Settings → API
+  // --- AI summaries (optional) ---
+  AI_ENDPOINT: '',         // an OpenAI-compatible /chat/completions URL, OR your Supabase Edge Function URL
+  AI_KEY: '',              // provider API key if calling a provider directly; leave blank if your endpoint holds the key
+  AI_MODEL: 'gpt-4o-mini'  // model name (ignored by a custom Edge Function)
+};
+const CLOUD = { on(){ return !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY); } };
+const AI = { on(){ return !!CONFIG.AI_ENDPOINT; } };
+
+async function sb(path, opts={}){
+  const url = CONFIG.SUPABASE_URL.replace(/\/+$/,'') + '/rest/v1/' + path;
+  const headers = { apikey:CONFIG.SUPABASE_ANON_KEY, Authorization:'Bearer '+CONFIG.SUPABASE_ANON_KEY,
+    'Content-Type':'application/json', ...(opts.headers||{}) };
+  const res = await fetch(url, {...opts, headers});
+  if(!res.ok){ throw new Error(res.status+' '+(await res.text()).slice(0,120)); }
+  return res.status===204 ? null : res.json();
+}
+// fire-and-forget upserts — never block or break the local flow
+async function cloudUpsertPlayer(u){
+  if(!CLOUD.on()||!u) return;
+  try{ await sb('players?on_conflict=surname', { method:'POST',
+    headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
+    body:JSON.stringify({ surname:u.last, pin:u.pin, first_name:u.first, handicap:parseFloat(u.hcp)||null }) }); }
+  catch(e){ console.warn('cloud player:', e.message); }
+}
+async function cloudPushRound(r){
+  if(!CLOUD.on()||!r) return;
+  const u=DB.user||{};
+  try{ await sb('rounds?on_conflict=id', { method:'POST',
+    headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
+    body:JSON.stringify({ id:r.id, player_surname:u.last, player_first:u.first, handicap:parseFloat(u.hcp)||null,
+      course_name:r.courseName, played_on:r.date, total:r.total, to_par:r.toPar, putts:r.putts,
+      fw_pct:r.fwPct, gir:r.gir, grade:r.grade, summary:r.summary }) }); }
+  catch(e){ console.warn('cloud round:', e.message); }
+}
+async function cloudPostFeed(code,item){
+  if(!CLOUD.on()) return;
+  try{ await sb('feed', { method:'POST', headers:{ Prefer:'return=minimal' },
+    body:JSON.stringify({ id:item.id, code, who:item.who, course:item.course, grade:item.grade,
+      body:item.text, reactions:item.reactions }) }); }
+  catch(e){ console.warn('cloud feed:', e.message); }
+}
+async function cloudFetchLeaderboard(){
+  // each player's best round (lowest net-to-par = to_par minus handicap)
+  const rows = await sb('rounds?select=player_surname,player_first,handicap,total,to_par,grade,course_name,summary&order=to_par.asc&limit=1000');
+  const byPlayer={};
+  rows.forEach(r=>{
+    const key=(r.player_surname||'?').toLowerCase();
+    const net=(r.to_par||0)-(parseFloat(r.handicap)||0);
+    if(!byPlayer[key] || net<byPlayer[key].net){
+      byPlayer[key]={ name:((r.player_first||'')+' '+(r.player_surname||'')).trim(), handicap:r.handicap,
+        total:r.total, toPar:r.to_par, net, grade:r.grade, course:r.course_name, summary:r.summary };
+    }
+  });
+  return Object.values(byPlayer).sort((a,b)=>a.net-b.net);
+}
+async function cloudFetchFeed(code){
+  if(!CLOUD.on()||!code) return null;
+  try{ return await sb('feed?code=eq.'+encodeURIComponent(code)+'&order=created_at.desc&limit=50'); }
+  catch(e){ console.warn('cloud feed fetch:', e.message); return null; }
+}
+
+/* ----- AI-written summaries (optional) ----- */
+async function generateAISummary(r){
+  if(!AI.on()||!r) return null;
+  const ins=computeInsights(r.holes);
+  const payload={
+    player:DB.user.first, handicap:DB.user.hcp, course:r.courseName,
+    score:r.total, toPar:r.toPar, pars:r.pars, blowups:r.blowups,
+    fairwaysHit:ins.meta.fwHit, fairwaysLogged:ins.meta.answered,
+    greensInReg:r.gir, putts:r.putts, threePutts:ins.meta.threePutts,
+    worstHole:r.worstHole, bestHole:r.bestHole,
+    biggestLeak:ins.leak.label, leakShots:+ins.leak.lost.toFixed(1),
+    breakdown:ins.cats.map(c=>({part:c.label, shotsLost:+c.lost.toFixed(1), detail:c.line}))
+  };
+  const sys="You are Golf Mate: a brutally honest, very funny Irish golf buddy. Roast this round — savage but accurate, specific to the real numbers, never generic. A couple of mild swears are fine; keep it shareable and make the golfer laugh at themselves. Reply ONLY as minified JSON: {\"grade\":\"C+\",\"title\":\"2-4 word verdict\",\"quip\":\"1-2 sentence opener\",\"roast\":[\"line\",\"line\",\"line\",\"line\"]}. Start each roast line with a fitting emoji. Keep the grade consistent with how they scored against their handicap.";
+  const body={ model:CONFIG.AI_MODEL||'gpt-4o-mini', temperature:0.9,
+    response_format:{type:'json_object'},
+    messages:[{role:'system',content:sys},{role:'user',content:'Round data: '+JSON.stringify(payload)}] };
+  const headers={'Content-Type':'application/json'};
+  if(CONFIG.AI_KEY) headers.Authorization='Bearer '+CONFIG.AI_KEY;
+  const res=await fetch(CONFIG.AI_ENDPOINT, {method:'POST',headers,body:JSON.stringify(body)});
+  if(!res.ok) throw new Error('AI '+res.status+' '+(await res.text()).slice(0,100));
+  const data=await res.json();
+  // accept OpenAI-style {choices:[{message:{content}}]} OR a custom endpoint returning the JSON directly
+  let out = data.choices && data.choices[0] && data.choices[0].message
+    ? JSON.parse(data.choices[0].message.content) : data;
+  if(!out || !Array.isArray(out.roast)) throw new Error('AI returned an unexpected shape');
+  const title = out.title ? (out.title.trim().startsWith('"')?out.title:('"'+out.title.trim()+'"')) : (r.summary.title);
+  return { grade: out.grade||r.grade, title, quip: out.quip||'', roast: out.roast, ai:true };
+}
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+function esc(s){return (s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function initials(n){return (n||'').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'GM'}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function courseById(id){return COURSES.find(c=>c.id===id)}
+function coursePar(c){return c.holes.reduce((s,h)=>s+h.par,0)}
+function scoreLabel(diff){return diff<=-2?'Eagle':diff===-1?'Birdie':diff===0?'Par':diff===1?'Bogey':diff===2?'Double':diff===3?'Triple':'Blow-up'}
+
+/* ===================== ROUTER ===================== */
+let VIEW='home', PARAM=null;
+function nav(v,p){VIEW=v;PARAM=p!=null?p:null;render();window.scrollTo(0,0)}
+function render(){
+  const u=DB.user;
+  if(!u){ return VIEW==='signup'?screenSignup():screenWelcome(); }
+  if(!session && VIEW!=='login2'){ return screenLogin(); }
+  ({home:screenHome,courses:screenCourses,round:screenRound,scorecard:screenScorecard,
+    summary:screenSummary,stats:screenStats,profile:screenProfile,group:screenGroup,
+    insights:screenInsights,leaderboard:screenLeaderboard}[VIEW]||screenHome)();
+}
+
+/* ===================== AUTH ===================== */
+function screenWelcome(){
+  app.innerHTML=`
+   <div class="hero"><div class="ball"></div>
+     <div style="font-size:50px">⛳️</div>
+     <h1>Golf Mate</h1><div class="tag">Play. Track. Get roasted.</div></div>
+   <div class="pad">
+     <h2>The no-nonsense golf buddy in your pocket.</h2>
+     <p>Pick a course, log every club, get a brutally honest scorecard — and a summary funny enough to send the group.</p>
+     <button class="btn" onclick="nav('signup')">Get started</button>
+   </div>`;
+}
+function screenSignup(){
+  app.innerHTML=`<div class="pad">
+    <button class="back" onclick="nav('welcome')">‹ Back</button>
+    <h1>Quick sign-up</h1><p>A few details and you're in. Your surname + a 4-digit PIN is your login — no email, no faff.</p>
+    <div class="field"><label>First name</label><input id="f_first" placeholder="Barry"></div>
+    <div class="field"><label>Surname</label><input id="f_last" placeholder="Dowling"></div>
+    <div class="field"><label>Playing handicap</label><input id="f_hcp" inputmode="numeric" placeholder="14"></div>
+    <div class="field"><label>Choose a 4-digit PIN</label><input id="f_pin" class="pin-in" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+    <button class="btn" onclick="doSignup()">Create my Golf Mate</button>
+    <p class="muted center" style="font-size:12px;margin-top:6px">Playing in a comp with a separate course handicap? You can add it per round later.</p>
+  </div>`;
+}
+function doSignup(){
+  const first=$('#f_first').value.trim(), last=$('#f_last').value.trim(),
+        hcp=$('#f_hcp').value.trim()||'—', pin=$('#f_pin').value.trim();
+  if(!first||!last){return toast('Pop in your name')}
+  if(!/^\d{4}$/.test(pin)){return toast('PIN must be 4 digits')}
+  DB.user={first,last,hcp,chcp:'',pin}; session=true; localStorage.setItem('gm_session','1');
+  cloudUpsertPlayer(DB.user); toast('Welcome, '+first+' 👋'); nav('home');
+}
+function screenLogin(){
+  const u=DB.user;
+  app.innerHTML=`<div class="pad center" style="padding-top:70px">
+    <div style="font-size:50px">⛳️</div><h1>Welcome back</h1>
+    <p>Surname + PIN. That's it.</p>
+    <div class="field" style="text-align:left"><label>Surname</label><input id="l_last" value="${esc(u.last)}"></div>
+    <div class="field" style="text-align:left"><label>PIN</label><input id="l_pin" class="pin-in" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+    <button class="btn" onclick="doLogin()">Log in</button>
+    <p style="margin-top:18px;font-size:13px">Not you? <a href="#" onclick="if(confirm('Start fresh? This clears the saved profile on this phone.')){localStorage.clear();location.reload()}return false">Switch account</a></p>
+  </div>`;
+}
+function doLogin(){
+  const u=DB.user, last=$('#l_last').value.trim().toLowerCase(), pin=$('#l_pin').value.trim();
+  if(last!==u.last.toLowerCase()||pin!==u.pin){return toast('Surname or PIN not right')}
+  session=true; localStorage.setItem('gm_session','1'); cloudUpsertPlayer(u); nav('home');
+}
+function logout(){ localStorage.removeItem('gm_session'); session=false; nav('login'); }
+
+/* ===================== HOME ===================== */
+function screenHome(){
+  const u=DB.user, hist=DB.history, inprogress=DB.round;
+  const last=hist[0];
+  let lastCard='';
+  if(inprogressValid(inprogress)){
+    const c=courseById(inprogress.courseId);
+    lastCard=`<div class="card" style="border:2px solid var(--green);cursor:pointer" onclick="nav('round')">
+      <div class="pill">▶ Round in progress</div>
+      <div style="font-weight:800;font-size:17px;margin-top:8px">${esc(c.name)}</div>
+      <div class="muted" style="font-size:13px">Tap to carry on where you left off</div></div>`;
+  }
+  let lastRound='';
+  if(last){
+    lastRound=`<div class="label-strip">Your last round</div>
+     <div class="card" style="cursor:pointer" onclick="viewRound(0)">
+       <div style="display:flex;justify-content:space-between;align-items:center">
+         <div><div style="font-weight:800;font-size:16px">${esc(last.courseName)}</div>
+           <div class="muted" style="font-size:13px">${esc(last.date)} · ${last.toPar>=0?'+':''}${last.toPar} · grade ${last.grade}</div></div>
+         <div class="center"><div style="font-size:28px;font-weight:800;color:var(--green)">${last.total}</div></div>
+       </div>
+       <div class="pill" style="margin-top:10px">🔪 See your savage summary ›</div>
+     </div>`;
+  }
+  const agg=aggregate(hist);
+  app.innerHTML=`<div class="pad">
+    <div class="greet">
+      <div><div class="muted" style="font-weight:700;font-size:14px">${greetWord()},</div><h1 style="margin:0">${esc(u.first)} 👋</h1></div>
+      <div class="avatar" onclick="nav('profile')">${initials(u.first+' '+u.last)}</div>
+    </div>
+    <div class="hcap-card"><div class="hcap-row">
+      <div><div class="n">${esc(u.hcp)}</div><div class="l">Handicap</div></div>
+      <div><div class="n">${agg.rounds||0}</div><div class="l">Rounds</div></div>
+      <div><div class="n">${hist.length?agg.avg:'—'}</div><div class="l">Avg score</div></div>
+    </div></div>
+    ${lastCard}
+    <button class="btn lime" style="font-size:20px;padding:22px" onclick="nav('courses')">⛳️ Start a round</button>
+    ${lastRound}
+    ${hist.length?`<div class="stat-grid" style="margin-top:16px">
+      <div class="stat"><div class="n">${agg.avg}</div><div class="l">Avg score</div></div>
+      <div class="stat"><div class="n">${agg.best}</div><div class="l">Best round</div></div>
+      <div class="stat"><div class="n">${agg.fwPct}%</div><div class="l">Fairways hit</div></div>
+      <div class="stat"><div class="n">${agg.avgPutts}</div><div class="l">Avg putts</div></div>
+    </div>`:`<div class="banner" style="margin-top:18px">👋 <div>No rounds yet. Hit <b>Start a round</b> — or tap <b>Simulate a round</b> below to see how the summary works.</div></div>
+    <button class="btn ghost sm" onclick="simulateRound()">🎲 Simulate a round (demo)</button>`}
+  </div>${tabbar('home')}`;
+}
+function inprogressValid(r){return r&&r.courseId&&r.holes}
+function viewRound(i){const r=DB.history[i];if(r){nav('summary',r.id)}}
+function greetWord(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
+
+/* ===================== COURSES ===================== */
+function screenCourses(){
+  app.innerHTML=`<div class="pad">
+    <button class="back" onclick="nav('home')">‹ Home</button>
+    <h1>Choose your course</h1>
+    <div class="pill" style="margin-bottom:14px">📍 Near you</div>
+    ${COURSES.map(c=>`<div class="course" onclick="startRound('${c.id}')">
+      <div class="thumb">${c.emoji}</div>
+      <div style="flex:1"><div class="nm">${esc(c.name)}</div><div class="sub">Par ${coursePar(c)} · ${c.holes.length} holes · ${c.type}</div></div>
+      <div class="muted" style="font-weight:700;font-size:13px">›</div></div>`).join('')}
+    <p class="muted center" style="font-size:12px;margin-top:14px">Demo uses 3 seeded courses. The real app licenses 40,000+ via a mapping provider (iGolf).</p>
+  </div>${tabbar('courses')}`;
+}
+function startRound(courseId){
+  const c=courseById(courseId);
+  const round={ id:'r'+Date.now(), courseId, courseName:c.name, date:dateStr(),
+    cur:0, holes:c.holes.map(h=>({n:h.n,par:h.par,yds:h.yds,si:h.si,score:null,putts:null,fairway:null,clubs:[]})) };
+  DB.round=round; nav('round');
+}
+function dateStr(){return new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})}
+
+/* ===================== GPS (real device) ===================== */
+let GPS={state:'idle'};   // idle | locating | active | denied | unavailable
+function gpsChipText(){return {idle:'Tap for GPS',locating:'Locating you…',active:'GPS locked',
+  denied:'GPS off — tap to enable',unavailable:'GPS not available'}[GPS.state]||'GPS'}
+function gpsDot(){const cls=GPS.state==='active'?'':GPS.state==='locating'?'wait':'off';return `<span class="gpsdot ${cls}"></span>`}
+function updateGpsChip(){const e=document.getElementById('gpschip');if(e)e.innerHTML=gpsDot()+gpsChipText()}
+function requestGps(){
+  if(!('geolocation' in navigator)){GPS.state='unavailable';updateGpsChip();return;}
+  GPS.state='locating';updateGpsChip();
+  navigator.geolocation.getCurrentPosition(
+    p=>{GPS.state='active';GPS.lat=p.coords.latitude;GPS.lng=p.coords.longitude;GPS.acc=Math.round(p.coords.accuracy);updateGpsChip();
+       if(VIEW==='round'&&DB.round){ tryRealMap(DB.round.holes[DB.round.cur]); }},
+    e=>{GPS.state='denied';updateGpsChip();},
+    {enableHighAccuracy:true,timeout:8000,maximumAge:10000});
+}
+
+/* ===================== HOLE-LAYOUT MAP ===================== */
+// Illustrative per-hole layout (shape varies by par / index). Real green & hazard
+// geometry would come from the course-data provider (iGolf) — this is the live placeholder.
+function holeMap(h){
+  const seed=h.n*13+h.si*7;
+  const dog=(seed%3)-1;                         // -1 dogleg left, 0 straight, 1 right
+  const W=320,Ht=210, teeX=160,teeY=190;
+  const grnY = h.par===3?56 : h.par===5?34 : 46;
+  const grnX = 160 + dog*60;
+  const cX=160+dog*72, cY=(teeY+grnY)/2+8;
+  const fair=`M${teeX} ${teeY} Q ${cX} ${cY} ${grnX} ${grnY}`;
+  let extras='';
+  extras+=`<ellipse cx="${grnX+(dog>0?-30:30)}" cy="${grnY+15}" rx="15" ry="9" fill="#f3ead7"/>`;
+  if(h.par>3) extras+=`<ellipse cx="${cX+(dog>=0?30:-30)}" cy="${cY}" rx="13" ry="9" fill="#f3ead7"/>`;
+  if(h.par===5 && seed%2===0) extras+=`<path d="M42 ${cY+16} q42 -22 86 -6 q16 26 -16 44 q-58 8 -70 -38 Z" fill="#3a9ad0" opacity=".85"/>`;
+  return `<div class="holemap">
+    <button class="gpschip" id="gpschip" onclick="requestGps()">${gpsDot()}${gpsChipText()}</button>
+    <div class="mapcredit">⚠︎ Schematic — not the real hole</div>
+    <svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="xMidYMid slice">
+      <rect width="${W}" height="${Ht}" fill="#2f9e63"/>
+      <rect width="${W}" height="${Ht}" fill="#1f7a4d" opacity=".22"/>
+      <path d="${fair}" fill="none" stroke="#5cc185" stroke-width="48" stroke-linecap="round"/>
+      <path d="${fair}" fill="none" stroke="#6fcf97" stroke-width="40" stroke-linecap="round" opacity=".55"/>
+      ${extras}
+      <ellipse cx="${grnX}" cy="${grnY}" rx="29" ry="21" fill="#7fd99e"/>
+      <ellipse cx="${grnX}" cy="${grnY}" rx="29" ry="21" fill="#4cb277" opacity=".4"/>
+      <path d="${fair}" stroke="#fff" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85" fill="none"/>
+      <circle cx="${grnX}" cy="${grnY-1}" r="2.6" fill="#10241a"/>
+      <path d="M${grnX} ${grnY-1} l0 -15 l9 4 l-9 3.5" fill="#d6453a"/>
+      <rect x="${teeX-13}" y="${teeY-3}" width="26" height="7" rx="3.5" fill="#1d6b46"/>
+      <circle cx="${teeX}" cy="${teeY}" r="10" fill="rgba(159,232,112,.32)"/>
+      <circle cx="${teeX}" cy="${teeY}" r="5" fill="#9fe870" stroke="#10241a" stroke-width="1.4"/>
+    </svg>
+  </div>`;
+}
+
+/* ===================== REAL HOLE GEOMETRY (OpenStreetMap) =====================
+   At runtime the app asks the free Overpass API for the course's mapped golf
+   features (greens, fairways, bunkers, hole centre-lines) and draws the REAL
+   layout, plus true GPS distances to the actual green. Falls back to the
+   schematic above when a course isn't mapped or you're offline. */
+const COURSE_GEO = {
+  killiney:{lat:53.266045, lon:-6.129667},   // verified (club website)
+  bally:   {lat:52.509700, lon:-9.674000},   // approximate
+  tralee:  {lat:52.282900, lon:-9.878600},   // approximate
+  killeen: {lat:52.056600, lon:-9.546000}    // approximate
+};
+let OSM_CACHE={};
+function loadOsmCache(id){
+  if(OSM_CACHE[id]) return OSM_CACHE[id];
+  try{ const j=JSON.parse(localStorage.getItem('gm_osm_'+id)); if(j){ OSM_CACHE[id]=j; return j; } }catch(e){}
+  return null;
+}
+function centroid(pts){ let la=0,lo=0; pts.forEach(p=>{la+=p.lat;lo+=p.lon;}); return {lat:la/pts.length, lon:lo/pts.length}; }
+function haversineYds(a,b){
+  const R=6371000, toR=Math.PI/180;
+  const dLat=(b.lat-a.lat)*toR, dLon=(b.lon-a.lon)*toR, la1=a.lat*toR, la2=b.lat*toR;
+  const h=Math.sin(dLat/2)**2 + Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h))*1.09361;
+}
+function parseOSM(els){
+  const out={holes:[],greens:[],fairways:[],bunkers:[],water:[],tees:[]};
+  (els||[]).forEach(e=>{
+    if(!e.geometry||!e.tags) return;
+    const pts=e.geometry.map(g=>({lat:g.lat,lon:g.lon})); if(!pts.length) return;
+    const t=e.tags.golf||'';
+    if(t==='hole'){ const m=(e.tags.ref||e.tags.name||'').match(/\d+/); if(m) out.holes.push({ref:+m[0],line:pts}); }
+    else if(t==='green') out.greens.push({poly:pts,c:centroid(pts)});
+    else if(t==='fairway') out.fairways.push({poly:pts,c:centroid(pts)});
+    else if(t==='bunker') out.bunkers.push({poly:pts,c:centroid(pts)});
+    else if(/water/.test(t)) out.water.push({poly:pts,c:centroid(pts)});
+    else if(t==='tee') out.tees.push({poly:pts,c:centroid(pts)});
+  });
+  return out;
+}
+const OVERPASS_MIRRORS=[
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.openstreetmap.ru/cgi/interpreter'
+];
+async function overpass(q){
+  let lastErr;
+  for(const ep of OVERPASS_MIRRORS){
+    try{
+      const res=await fetch(ep, {method:'POST', headers:{'Content-Type':'text/plain'}, body:q});
+      if(res.ok) return res.json();
+      lastErr=new Error(ep.split('/')[2]+' '+res.status);
+    }catch(e){ lastErr=e; }
+  }
+  throw lastErr||new Error('all Overpass mirrors failed');
+}
+async function fetchCourseOSM(id){
+  const c=COURSE_GEO[id]; if(!c) return null;
+  const cached=loadOsmCache(id); if(cached) return cached;
+  const q=`[out:json][timeout:25];(way(around:1300,${c.lat},${c.lon})[golf];);out geom;`;
+  const data=await overpass(q);                       // tries mirrors in turn
+  const parsed=parseOSM(data.elements);
+  if(parsed.holes.length || parsed.greens.length){ OSM_CACHE[id]=parsed;
+    try{ localStorage.setItem('gm_osm_'+id, JSON.stringify(parsed)); }catch(e){}
+    return parsed; }
+  return null;  // course not usefully mapped
+}
+function osmHole(p,n){
+  const hole=p.holes.find(h=>h.ref===n); if(!hole) return null;
+  const greenEnd=hole.line[hole.line.length-1];
+  let green=null,best=1e9; p.greens.forEach(g=>{const d=haversineYds(g.c,greenEnd); if(d<best){best=d;green=g;}});
+  const near=f=>hole.line.some(pt=>haversineYds(pt,f.c)<80);
+  return { hole, green, bunkers:p.bunkers.filter(near), fairway:p.fairways.filter(near),
+    water:p.water.filter(near), tee:(p.tees.filter(near)[0]||{c:hole.line[0]}) };
+}
+// For courses that have greens/bunkers mapped but no numbered hole lines (e.g. Killiney):
+// use the player's GPS to pick the green they're playing to, and draw that.
+function osmNearestGreen(p, pt){
+  let green=null,best=1e9; p.greens.forEach(g=>{const d=haversineYds(g.c,pt); if(d<best){best=d;green=g;}});
+  if(!green) return null;
+  const near=f=>haversineYds(f.c,green.c)<70;
+  return { hole:{line:[pt,green.c]}, green, bunkers:p.bunkers.filter(near),
+    fairway:p.fairways.filter(near), water:p.water.filter(near), tee:{c:pt} };
+}
+function projector(all,W,H,pad){
+  const lat0=all.reduce((s,p)=>s+p.lat,0)/all.length;
+  const mLon=Math.cos(lat0*Math.PI/180);
+  const xs=all.map(p=>p.lon*mLon), ys=all.map(p=>p.lat);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const spanX=Math.max(1e-9,maxX-minX), spanY=Math.max(1e-9,maxY-minY);
+  const scale=Math.min((W-2*pad)/spanX,(H-2*pad)/spanY);
+  const offX=pad+((W-2*pad)-spanX*scale)/2, offY=pad+((H-2*pad)-spanY*scale)/2;
+  return p=>[ offX+(p.lon*mLon-minX)*scale, H-offY-(p.lat-minY)*scale ];
+}
+function renderRealMap(oh){
+  const W=320,Ht=210,pad=16;
+  const all=[...oh.hole.line, ...(oh.green?oh.green.poly:[]),
+    ...oh.bunkers.flatMap(b=>b.poly), ...oh.fairway.flatMap(f=>f.poly), ...oh.water.flatMap(w=>w.poly)];
+  const proj=projector(all,W,Ht,pad);
+  const path=pts=>pts.map((p,i)=>{const q=proj(p);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' ');
+  const poly=pts=>path(pts)+' Z';
+  let s=`<rect width="${W}" height="${Ht}" fill="#2f9e63"/><rect width="${W}" height="${Ht}" fill="#1f7a4d" opacity=".18"/>`;
+  oh.fairway.forEach(f=>s+=`<path d="${poly(f.poly)}" fill="#5cc185"/>`);
+  oh.water.forEach(w=>s+=`<path d="${poly(w.poly)}" fill="#3a9ad0" opacity=".9"/>`);
+  oh.bunkers.forEach(b=>s+=`<path d="${poly(b.poly)}" fill="#f3ead7"/>`);
+  if(oh.green) s+=`<path d="${poly(oh.green.poly)}" fill="#7fd99e" stroke="#3f9e6c" stroke-width="1.5"/>`;
+  s+=`<path d="${path(oh.hole.line)}" stroke="#fff" stroke-width="2" stroke-dasharray="2 7" fill="none" opacity=".85"/>`;
+  if(oh.green){ const g=proj(oh.green.c); s+=`<circle cx="${g[0]}" cy="${g[1]}" r="2.6" fill="#10241a"/><path d="M${g[0]} ${g[1]} l0 -14 l9 4 l-9 3.5" fill="#d6453a"/>`; }
+  const tp=proj(oh.hole.line[0]); s+=`<circle cx="${tp[0]}" cy="${tp[1]}" r="9" fill="rgba(159,232,112,.3)"/><circle cx="${tp[0]}" cy="${tp[1]}" r="5" fill="#9fe870" stroke="#10241a" stroke-width="1.3"/>`;
+  if(GPS.state==='active'&&GPS.lat){ const pp=proj({lat:GPS.lat,lon:GPS.lng}); if(pp[0]>=0&&pp[0]<=W&&pp[1]>=0&&pp[1]<=Ht) s+=`<circle cx="${pp[0]}" cy="${pp[1]}" r="6" fill="#fff" stroke="#0f7a47" stroke-width="2"/>`; }
+  return `<div class="holemap">
+    <button class="gpschip" id="gpschip" onclick="requestGps()">${gpsDot()}${gpsChipText()}</button>
+    <div class="mapcredit">© OpenStreetMap</div>
+    <svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="xMidYMid meet">${s}</svg>
+  </div>`;
+}
+function renderCourseOverview(p){
+  const W=320,Ht=210,pad=14;
+  const all=[...p.greens.flatMap(g=>g.poly), ...p.fairways.flatMap(f=>f.poly),
+    ...p.bunkers.flatMap(b=>b.poly), ...p.water.flatMap(w=>w.poly), ...p.tees.flatMap(t=>t.poly)];
+  if(!all.length) return null;
+  const proj=projector(all,W,Ht,pad);
+  const poly=pts=>pts.map((p2,i)=>{const q=proj(p2);return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}).join(' ')+' Z';
+  let s=`<rect width="${W}" height="${Ht}" fill="#2f9e63"/><rect width="${W}" height="${Ht}" fill="#1f7a4d" opacity=".18"/>`;
+  p.fairways.forEach(f=>s+=`<path d="${poly(f.poly)}" fill="#5cc185"/>`);
+  p.water.forEach(w=>s+=`<path d="${poly(w.poly)}" fill="#3a9ad0" opacity=".9"/>`);
+  p.bunkers.forEach(b=>s+=`<path d="${poly(b.poly)}" fill="#f3ead7"/>`);
+  p.tees.forEach(t=>{const c=proj(t.c);s+=`<rect x="${c[0]-2}" y="${c[1]-2}" width="4" height="4" rx="1" fill="#1d6b46"/>`;});
+  p.greens.forEach(g=>{s+=`<path d="${poly(g.poly)}" fill="#7fd99e" stroke="#3f9e6c" stroke-width="1"/>`;
+    const c=proj(g.c); s+=`<circle cx="${c[0]}" cy="${c[1]}" r="1.6" fill="#10241a"/>`;});
+  if(GPS.state==='active'&&GPS.lat){ const pp=proj({lat:GPS.lat,lon:GPS.lng}); if(pp[0]>=0&&pp[0]<=W&&pp[1]>=0&&pp[1]<=Ht) s+=`<circle cx="${pp[0]}" cy="${pp[1]}" r="6" fill="#fff" stroke="#0f7a47" stroke-width="2"/>`; }
+  return `<div class="holemap">
+    <button class="gpschip" id="gpschip" onclick="requestGps()">${gpsDot()}${gpsChipText()}</button>
+    <div class="mapcredit">© OpenStreetMap · full course</div>
+    <svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="xMidYMid meet">${s}</svg>
+  </div>`;
+}
+async function tryRealMap(h){
+  const r=DB.round; if(!r||!COURSE_GEO[r.courseId]) return;
+  const note=document.getElementById('mapNote');
+  const setNote=t=>{const n=document.getElementById('mapNote'); if(n)n.textContent=t;};
+  let parsed;
+  try{
+    parsed=OSM_CACHE[r.courseId]||loadOsmCache(r.courseId)||await fetchCourseOSM(r.courseId);
+  }catch(e){
+    console.warn('OSM fetch:', e.message);
+    setNote('Couldn\'t reach OpenStreetMap (offline, or open it over https) — showing schematic'); return;
+  }
+  if(!parsed){ setNote("Schematic — this course isn't mapped in OpenStreetMap yet"); return; }
+  try{
+    let oh=osmHole(parsed,h.n), mode='hole';
+    if(!oh||!oh.green){
+      // greens mapped but no numbered holes (e.g. Killiney)
+      if(GPS.state==='active'&&GPS.lat){ oh=osmNearestGreen(parsed,{lat:GPS.lat,lon:GPS.lng}); mode='nearest'; }
+      else {
+        // show the REAL course overview now; GPS just adds your position + nearest-green distances
+        const ov=renderCourseOverview(parsed);
+        if(ov){ const slot=document.getElementById('mapSlot'); if(slot) slot.innerHTML=ov;
+          setNote('Real '+r.courseName.split('—')[0].trim()+' layout (OpenStreetMap) · tap GPS for live distances'); }
+        else setNote('Schematic — no green geometry found');
+        return;
+      }
+    }
+    if(!oh||!oh.green){ setNote('Schematic — hole '+h.n+" isn't mapped"); return; }
+    const slot=document.getElementById('mapSlot'); if(slot) slot.innerHTML=renderRealMap(oh);
+    const origin=(GPS.state==='active'&&GPS.lat)?{lat:GPS.lat,lon:GPS.lng}:oh.tee.c;
+    const dd=oh.green.poly.map(p=>haversineYds(origin,p));
+    const f=Math.round(Math.min(...dd)), b=Math.round(Math.max(...dd)), m=Math.round(haversineYds(origin,oh.green.c));
+    const ds=document.getElementById('distSlot');
+    if(ds) ds.innerHTML=`<div class="dist"><div class="n">${f}</div><div class="l">Front</div></div><div class="dist mid"><div class="n">${m}</div><div class="l">Middle</div></div><div class="dist"><div class="n">${b}</div><div class="l">Back</div></div>`;
+    setNote(mode==='nearest'
+      ? 'Real greens (OpenStreetMap) · live distance to the nearest green'
+      : (GPS.state==='active' ? 'Real layout (OpenStreetMap) · live GPS distances to the green' : 'Real layout (OpenStreetMap) · tap GPS for live distances'));
+  }catch(e){ console.warn('OSM render:', e.message); }
+}
+
+/* ===================== ROUND / SCORING ===================== */
+function screenRound(){
+  const r=DB.round;
+  if(!r){return nav('courses')}
+  const h=r.holes[r.cur];
+  // auto-score mode: score builds from taps, starts at 0 ("not entered")
+  if(h.score==null)h.score=0;
+  if(h.putts==null)h.putts=0;
+  DB.round=r;
+  const front=r.holes.slice(0,9).reduce((s,x)=>s+(x.score?x.score-x.par:0),0);
+  const played=r.holes.filter(x=>x._done);
+  const runTo=played.reduce((s,x)=>s+(x.score-x.par),0);
+  // fake yardage to green from tee, "GPS would refine"
+  const toGreen=h.yds;
+  app.innerHTML=`<div class="pad">
+    <div class="topbar">
+      <button class="back" onclick="if(confirm('Leave round? It stays saved.'))nav('home')">‹ Leave</button>
+      <span class="pill">${esc(r.courseName.split('—')[0].trim())} · ${runTo>=0?'+':''}${runTo}</span>
+    </div>
+    <div class="holenav" id="holenav">
+      ${r.holes.map((x,i)=>`<button class="${i===r.cur?'on':''} ${x._done?'done':''}" onclick="gotoHole(${i})">${i+1}</button>`).join('')}
+    </div>
+    <div class="holehead">
+      <div><div class="big">Hole ${h.n}</div><div class="muted" style="font-size:13px;font-weight:700">Par ${h.par} · S.I. ${h.si}</div></div>
+      <div class="meta">${h.yds} yds<br>off the tee</div>
+    </div>
+    <div id="mapSlot">${holeMap(h)}</div>
+    <div class="dist-grid" id="distSlot">
+      <div class="dist"><div class="n">${toGreen-8}</div><div class="l">Front</div></div>
+      <div class="dist mid"><div class="n">${toGreen}</div><div class="l">Middle</div></div>
+      <div class="dist"><div class="n">${toGreen+9}</div><div class="l">Back</div></div>
+    </div>
+    <div class="gpsnote" id="mapNote">${COURSE_GEO[r.courseId]?'Loading real layout from OpenStreetMap…':'Schematic hole · static yardage'}</div>
+
+    <div class="label-strip" style="display:flex;justify-content:space-between;align-items:center">
+      <span>Shots this hole</span>
+      <span class="pill shotcount" id="shotcount">${h.clubs.length} shot${h.clubs.length===1?'':'s'}</span>
+    </div>
+    <div class="shotlog" id="shotlog">${renderShots(h)}</div>
+
+    <div class="label-strip">👇 Tap the club you just hit</div>
+    <div class="club-grid">
+      ${CLUBS.map((c,idx)=>`<button class="club" id="club${idx}" onclick="addClub('${c[1]}',${idx})">${c[0]}<small>${c[1]}</small></button>`).join('')}
+    </div>
+
+    <div class="label-strip">Score on hole ${h.n} (par ${h.par})</div>
+    <div class="stepper">
+      <button class="minus" onclick="bump(-1)">–</button>
+      <div class="val"><div class="big" id="scoreVal">${h.score||0}</div><div class="sub" id="scoreLab">${scoreSub(h)}</div></div>
+      <button onclick="bump(1)">+</button>
+    </div>
+    <p class="gpsnote" style="margin:-6px 0 14px">Counts itself as you tap clubs — nudge it only if you miss one</p>
+    <div class="row" style="margin-bottom:16px">
+      <div class="field" style="margin:0"><label>Putts <span class="muted" style="font-weight:600">(auto)</span></label>
+        <select id="putts" onchange="setPutts(this.value)">${[0,1,2,3,4,5,6].map(p=>`<option ${p===h.putts?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="field" style="margin:0"><label>Tee shot</label>
+        <button type="button" id="teeBtn" class="teeind ${h.par===3||h.fairway?'':'unset'}" onclick="${h.par===3?'':'openTee()'}">${teeText(h)}</button></div>
+    </div>
+
+    <div class="sheet" id="teesheet">
+      <div class="sheet-card">
+        <div class="sheet-title">Where did your tee shot finish?</div>
+        <div class="sheet-sub">Off the tee on hole ${h.n}</div>
+        <div class="sheet-opts">
+          <button class="hit" onclick="setTee('hit')">⛳️ Fairway</button>
+          <button onclick="setTee('left')">⬅️ Left rough</button>
+          <button onclick="setTee('right')">Right rough ➡️</button>
+          <button onclick="setTee('short')">Short / bunker</button>
+        </div>
+        <button class="sheet-skip" onclick="closeTee()">Skip for now</button>
+      </div>
+    </div>
+    ${r.cur<r.holes.length-1?`<button class="btn" onclick="nextHole()">Save &amp; next hole ›</button>`:
+      `<button class="btn dark" onclick="finishRound()">🏁 Finish round</button>`}
+    <button class="btn ghost sm" style="margin-top:12px" onclick="finishRound()">Finish &amp; see summary now</button>
+  </div>`;
+  tryRealMap(h);   // upgrade to the real OpenStreetMap layout + GPS distances if available
+}
+function renderShots(h){
+  if(!h.clubs.length)return `<span class="muted" style="font-size:13px">Nothing logged yet — tap a club below each time you hit and it appears here.</span>`;
+  return h.clubs.map((c,i)=>`<div class="chip">${i+1} · ${esc(c)} <b onclick="delClub(${i})">✕</b></div>`).join('');
+}
+function scoreSub(h){return h.score?scoreLabel(h.score-h.par):'Tap a club to start'}
+function syncHole(h){
+  const sv=document.getElementById('scoreVal'); if(sv)sv.textContent=h.score||0;
+  const sl=document.getElementById('scoreLab'); if(sl)sl.textContent=scoreSub(h);
+  const pp=document.getElementById('putts'); if(pp)pp.value=h.putts;
+}
+function refreshShots(h){
+  $('#shotlog').innerHTML=renderShots(h);
+  const cnt=document.getElementById('shotcount');
+  if(cnt){cnt.textContent=h.clubs.length+' shot'+(h.clubs.length===1?'':'s');
+    cnt.classList.add('pop');setTimeout(()=>cnt.classList.remove('pop'),180);}
+}
+function addClub(name,idx){
+  const r=DB.round,h=r.holes[r.cur];
+  const firstShot = h.clubs.length===0;   // is this the tee shot?
+  h.clubs.push(name);
+  h.score=(h.score||0)+1;                 // every shot is a stroke
+  if(name==='Putter')h.putts=(h.putts||0)+1;
+  DB.round=r;
+  refreshShots(h); syncHole(h);
+  const btn=document.getElementById('club'+idx);
+  if(btn){btn.classList.add('flash');setTimeout(()=>btn.classList.remove('flash'),550);}
+  // on the FIRST club of a driving hole, ask where the tee shot finished
+  if(firstShot && h.par>3 && !h.fairway){ openTee(); }
+  else { toast('✓ '+name+' — that\'s '+h.score+' on the hole'); }
+}
+function teeLabel(f){return {hit:'⛳️ Fairway',left:'⬅️ Left rough',right:'Right rough ➡️',short:'Short / bunker',na:'N/A (par 3)'}[f]||'Tap to set'}
+function teeText(h){return h.par===3?'N/A (par 3)':teeLabel(h.fairway)}
+function openTee(){const s=document.getElementById('teesheet');if(s)s.classList.add('show')}
+function closeTee(){const s=document.getElementById('teesheet');if(s)s.classList.remove('show')}
+function setTee(v){
+  const r=DB.round,h=r.holes[r.cur];h.fairway=v;DB.round=r;
+  const b=document.getElementById('teeBtn');
+  if(b){b.textContent=teeLabel(v);b.classList.remove('unset');}
+  closeTee();
+  toast(v==='hit'?'Nice — fairway found ⛳️':'Logged: '+teeLabel(v).replace(/[^\\w/ ]/g,'').trim());
+}
+function delClub(i){
+  const r=DB.round,h=r.holes[r.cur];const nm=h.clubs[i];
+  h.clubs.splice(i,1);
+  h.score=Math.max(0,(h.score||0)-1);
+  if(nm==='Putter')h.putts=Math.max(0,(h.putts||0)-1);
+  DB.round=r; refreshShots(h); syncHole(h); toast('Removed '+nm);
+}
+function bump(d){const r=DB.round,h=r.holes[r.cur];
+  const floor=h.clubs.length;            // can't drop below the shots you've logged — remove a club to go lower
+  h.score=Math.max(floor, Math.min(14,(h.score||0)+d));DB.round=r;syncHole(h);}
+function setPutts(v){const r=DB.round;r.holes[r.cur].putts=+v;DB.round=r}
+function setFw(v){const r=DB.round;r.holes[r.cur].fairway=v;DB.round=r}
+function commitHole(){const r=DB.round,h=r.holes[r.cur];if(h.score==null)h.score=h.par;if(h.putts==null)h.putts=2;
+  if(h.par===3)h.fairway='na'; /* driving holes: leave unanswered as null so it's not counted */ h._done=true;DB.round=r}
+function nextHole(){commitHole();const r=DB.round;r.cur=Math.min(r.holes.length-1,r.cur+1);DB.round=r;nav('round')}
+function gotoHole(i){commitHole();const r=DB.round;r.cur=i;DB.round=r;nav('round')}
+
+/* ===================== FINISH + COMPUTE ===================== */
+function finishRound(){
+  commitHole();
+  const r=DB.round;
+  // any untouched hole (score still 0/null) is assumed a par with 2 putts
+  r.holes.forEach(h=>{
+    if(!h.score){h.score=h.par; if(!h.putts)h.putts=2;}
+    if(h.putts==null)h.putts=0;
+    if(h.par===3)h.fairway='na'; /* driving holes left null if tee shot wasn't logged */ });
+  const c=courseById(r.courseId);
+  const result=computeRound(r,c);
+  const hist=DB.history; hist.unshift(result); DB.history=hist;
+  DB.round=null;
+  cloudPushRound(result);          // sync to cloud if configured (non-blocking)
+  nav('summary',result.id);
+}
+function computeRound(r,c){
+  const par=coursePar(c);
+  const total=r.holes.reduce((s,h)=>s+h.score,0);
+  const toPar=total-par;
+  const putts=r.holes.reduce((s,h)=>s+(h.putts||0),0);
+  const threePutts=r.holes.filter(h=>(h.putts||0)>=3).length;
+  // fairway % is based only on tee shots the golfer actually logged (not skipped ones)
+  const answeredTee=r.holes.filter(h=>h.par>3 && ['hit','left','right','short'].includes(h.fairway));
+  const drivingHoles=answeredTee;
+  const fwHit=answeredTee.filter(h=>h.fairway==='hit').length;
+  const fwPct=answeredTee.length?Math.round(fwHit/answeredTee.length*100):0;
+  const gir=r.holes.filter(h=>(h.score-h.putts)<=(h.par-2)).length;
+  // worst & best hole (by over par; tie-break worst by SI hardest already, best by birdie)
+  let worst=r.holes[0],best=r.holes[0];
+  r.holes.forEach(h=>{ if((h.score-h.par)>(worst.score-worst.par))worst=h;
+    if((h.score-h.par)<(best.score-best.par))best=h; });
+  // club tally
+  const tally={}; r.holes.forEach(h=>h.clubs.forEach(cl=>tally[cl]=(tally[cl]||0)+1));
+  const mostClub=Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0]||null;
+  const pars=r.holes.filter(h=>h.score-h.par<=0).length;
+  const blowups=r.holes.filter(h=>h.score-h.par>=3).length;
+  // grade vs playing handicap, scaled to however many holes were played
+  const ph=parseFloat(DB.user.hcp); const baseHcp=isFinite(ph)?ph:18;
+  const expected=Math.round(baseHcp*r.holes.length/18);
+  const grade=gradeFor(toPar, expected);
+  const sum=savageSummary({user:DB.user,total,toPar,fwHit,fwPct,drivingHoles:drivingHoles.length,
+    putts,threePutts,gir,worst,best,mostClub,pars,blowups,grade});
+  return { id:r.id, courseId:r.courseId, courseName:r.courseName, date:r.date,
+    holes:r.holes, par, total, toPar, putts, threePutts, fwHit, fwPct, gir, pars, blowups,
+    worstHole:worst.n, bestHole:best.n, mostClub, grade:grade.g, summary:sum };
+}
+function gradeFor(toPar, expected){
+  const diff=toPar-expected; // vs your handicap expectation
+  if(diff<=-4)return{g:'A',t:'Career stuff'};
+  if(diff<=-1)return{g:'B+',t:'Properly good'};
+  if(diff<=1)return{g:'B−',t:'Quietly competent'};
+  if(diff<=4)return{g:'C',t:'Functionally average'};
+  if(diff<=8)return{g:'D',t:'A rough day at the office'};
+  return{g:'E',t:'We need to talk'};
+}
+
+/* ===================== SAVAGE SUMMARY (data-driven) ===================== */
+function pick(arr,seed){return arr[Math.abs(seed)%arr.length]}
+function savageSummary(d){
+  const seed=d.total*7+d.putts*3+d.fwHit*5+(d.worst.n||1);
+  const name=d.user.first;
+  const opener=pick([
+    `${d.total} off a ${d.user.hcp} handicap, ${name}. ${d.toPar<=2?'Genuinely respectable — who are you?':d.toPar<=8?'Not a disaster, not a highlight reel — the golfing equivalent of a firm handshake.':'The scorecard is less a record and more a cry for help.'}`,
+    `${d.total} today, ${name}. ${d.pars} holes at par or better, ${d.blowups} where you actively sabotaged yourself.`,
+  ],seed);
+  const lines=[];
+  // tee
+  if(d.drivingHoles){
+    if(d.fwPct<40)lines.push(`🏌️ <b>${d.fwHit}/${d.drivingHoles} fairways.</b> The driver spent more time in the rough than a sheep. It's not a slump, it's a lifestyle.`);
+    else if(d.fwPct<60)lines.push(`🏌️ <b>${d.fwHit}/${d.drivingHoles} fairways.</b> The tee shots visited a few postcodes they weren't invited to.`);
+    else lines.push(`🏌️ <b>${d.fwHit}/${d.drivingHoles} fairways.</b> The big stick actually behaved. Write that down before it forgets.`);
+  }
+  // approach / gir
+  if(d.gir<=3)lines.push(`🎯 <b>${d.gir} greens in regulation.</b> You've seen more sand and fringe than the actual putting surface.`);
+  else if(d.gir<=8)lines.push(`🎯 <b>${d.gir} greens hit.</b> The irons turned up for about half the round, which is more than your driver managed.`);
+  else lines.push(`🎯 <b>${d.gir} greens in regulation.</b> For you that's basically a religious experience.`);
+  // putting
+  if(d.threePutts>=3)lines.push(`🥅 <b>${d.putts} putts, ${d.threePutts} three-putts.</b> The greens owe you nothing and you keep paying interest.`);
+  else if(d.putts<=30)lines.push(`🥅 <b>${d.putts} putts, ${d.threePutts} three-putts.</b> The flat stick is quietly carrying this whole operation.`);
+  else lines.push(`🥅 <b>${d.putts} putts.</b> Solid enough, though a couple lingered like a bad pint.`);
+  // worst hole
+  const wDiff=d.worst.score-d.worst.par;
+  if(wDiff>=2)lines.push(`⛳️ <b>Hole ${d.worst.n}</b> took ${d.worst.score} on a par ${d.worst.par} and a small piece of your soul. ${wDiff>=3?'Frame it. It owns you now.':'We don\'t talk about hole '+d.worst.n+'.'}`);
+  // best hole
+  const bDiff=d.best.score-d.best.par;
+  if(bDiff<=-1)lines.push(`✨ <b>Hole ${d.best.n}</b> though — ${d.best.score} on a par ${d.best.par}. Filthy. Hold onto that feeling, it may be a while.`);
+  else if(bDiff===0)lines.push(`✨ <b>Hole ${d.best.n}</b> was your cleanest par. Modest, but we'll take it.`);
+  // verdict
+  const verdict=pick([
+    `🥃 <b>Verdict:</b> ${d.pars} good holes, ${d.blowups} war crime${d.blowups===1?'':'s'}, and enough golf to justify the pint you've already ordered.`,
+    `🥃 <b>Verdict:</b> fix the ${d.fwPct<50?'driver':'three-putts'} and you're a different golfer. Same trousers, better golfer.`,
+  ],seed+1);
+  return { grade:d.grade.g, title:'"'+d.grade.t+'"', quip:opener, roast:[...lines, verdict] };
+}
+
+/* ===================== SUMMARY SCREEN ===================== */
+function screenSummary(){
+  const r=DB.history.find(x=>x.id===PARAM)||DB.history[0];
+  if(!r){return nav('home')}
+  const s=r.aiSummary||r.summary;
+  const badge = r.aiSummary ? `<span class="pill" style="background:rgba(159,232,112,.18);color:#9fe870;margin-left:8px">✨ AI</span>` : '';
+  app.innerHTML=`<div class="pad">
+    <div class="topbar"><button class="back" onclick="nav('home')">‹ Home</button>
+      <span class="pill">${esc(r.courseName.split('—')[0].trim())} · ${r.total}</span></div>
+    <h1>Round summary</h1>
+    <div class="muted" style="font-weight:700;margin:-4px 0 14px">${esc(r.courseName)} · ${r.total} (${r.toPar>=0?'+':''}${r.toPar}) · ${esc(r.date)}</div>
+    <div class="summary-card" id="sumCard"><div class="wm">⛳️</div>
+      <div style="display:flex;align-items:flex-end;gap:14px">
+        <div class="grade">${s.grade}</div>
+        <div style="padding-bottom:8px"><div style="color:#cdeed9;font-weight:700;font-size:13px">ROUND GRADE${badge}</div>
+          <div style="font-weight:800;font-size:18px">${esc(s.title)}</div></div>
+      </div>
+      <div class="quip">${s.quip}</div>
+      <div class="line">${s.roast.map(x=>`<div class="roast">${x}</div>`).join('')}</div>
+      ${AI.on()?`<button class="shuffle-btn" id="aiBtn" onclick="regenAI('${r.id}')">✨ ${r.aiSummary?'Another AI take':'Roast me with AI'}</button>`:''}
+      <div class="share-row">
+        <button class="btn lime sm" onclick="shareToGroup('${r.id}')">📤 Post to group</button>
+        <button class="btn sm" style="flex:none;width:54px;background:rgba(255,255,255,.14)" onclick="copySummary('${r.id}')" title="Copy to share anywhere">🔗</button>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="nav('insights','${r.id}')">🔪 Where did my shots go? ›</button>
+    <button class="btn ghost" style="margin-top:12px" onclick="nav('scorecard','${r.id}')">📋 See the scorecard ›</button>
+    <button class="btn ghost" style="margin-top:12px" onclick="nav('stats')">📈 See your stats ›</button>
+  </div>${tabbar('home')}`;
+  // auto-generate an AI roast the first time, if AI is configured
+  if(AI.on() && !r.aiSummary) regenAI(r.id, true);
+}
+async function regenAI(id, silent){
+  const btn=document.getElementById('aiBtn');
+  if(btn){btn.textContent='✨ Writing your roast…';btn.disabled=true;}
+  try{
+    const r=DB.history.find(x=>x.id===id); if(!r)return;
+    const ai=await generateAISummary(r);
+    if(ai){ const hist=DB.history; const idx=hist.findIndex(x=>x.id===id);
+      if(idx>=0){ hist[idx].aiSummary=ai; DB.history=hist; }
+      if(VIEW==='summary') screenSummary();
+      if(!silent) toast('Fresh roast served ✨');
+    }
+  }catch(e){
+    if(btn){btn.textContent='✨ Roast me with AI';btn.disabled=false;}
+    if(!silent) toast("AI couldn't be reached — check your key");
+    console.warn('AI summary:', e.message);
+  }
+}
+function summaryText(r){
+  const s=r.aiSummary||r.summary;
+  return `⛳️ Golf Mate — ${r.courseName}\n${r.total} (${r.toPar>=0?'+':''}${r.toPar}) · Grade ${s.grade} ${s.title}\n\n`+
+    s.quip.replace(/<[^>]+>/g,'')+'\n\n'+s.roast.map(x=>'• '+x.replace(/<[^>]+>/g,'')).join('\n');
+}
+function shareSummary(id){const r=DB.history.find(x=>x.id===id);const txt=summaryText(r);
+  if(navigator.share){navigator.share({title:'Golf Mate',text:txt}).catch(()=>{})}
+  else{copySummary(id)}}
+function copySummary(id){const r=DB.history.find(x=>x.id===id);
+  navigator.clipboard?.writeText(summaryText(r)).then(()=>toast('Copied — paste it in the group chat 😈')).catch(()=>toast('Copy not available here'))}
+
+/* ===================== SCORECARD ===================== */
+function screenScorecard(){
+  const r=DB.history.find(x=>x.id===PARAM)||DB.history[0];
+  if(!r){return nav('home')}
+  const cell=h=>{const d=h.score-h.par;const cls=d<=-1?'bird':d===0?'par':d>=2?'ud':'';
+    return `<td class="s"><span class="${cls}" style="display:inline-block;width:24px;line-height:24px">${h.score}</span></td>`};
+  const nine=(from,to)=>{const hs=r.holes.slice(from,to);
+    return `<table class="sc"><tr><th class="lab">Hole</th>${hs.map(h=>`<th>${h.n}</th>`).join('')}<th>${from?'In':(r.holes.length<=9?'Tot':'Out')}</th></tr>
+    <tr><td class="lab">Par</td>${hs.map(h=>`<td>${h.par}</td>`).join('')}<td>${hs.reduce((s,h)=>s+h.par,0)}</td></tr>
+    <tr><td class="lab">Score</td>${hs.map(cell).join('')}<td class="s">${hs.reduce((s,h)=>s+h.score,0)}</td></tr>
+    <tr><td class="lab">Putts</td>${hs.map(h=>`<td>${h.putts}</td>`).join('')}<td>${hs.reduce((s,h)=>s+(h.putts||0),0)}</td></tr></table>`};
+  app.innerHTML=`<div class="pad">
+    <div class="topbar"><button class="back" onclick="nav('summary','${r.id}')">‹ Summary</button>
+      <span class="pill">${r.total} (${r.toPar>=0?'+':''}${r.toPar})</span></div>
+    <h1>Scorecard</h1><div class="muted" style="font-weight:700;margin:-4px 0 14px">${esc(r.courseName)} · ${esc(r.date)}</div>
+    <div class="card">${nine(0,9)}</div>
+    ${r.holes.length>9?`<div class="card">${nine(9,18)}</div>`:''}
+    <div class="card"><div style="display:flex;justify-content:space-around;text-align:center">
+      <div><div style="font-size:24px;font-weight:800;color:var(--green)">${r.fwPct}%</div><div class="l muted" style="font-size:11px;font-weight:700;text-transform:uppercase">Fairways</div></div>
+      <div><div style="font-size:24px;font-weight:800;color:var(--green)">${r.gir}</div><div class="l muted" style="font-size:11px;font-weight:700;text-transform:uppercase">Greens</div></div>
+      <div><div style="font-size:24px;font-weight:800;color:var(--green)">${r.putts}</div><div class="l muted" style="font-size:11px;font-weight:700;text-transform:uppercase">Putts</div></div>
+    </div></div>
+  </div>${tabbar('home')}`;
+}
+
+/* ===================== GROUP ===================== */
+function genCode(){return Math.random().toString(36).replace(/[^a-z0-9]/g,'').slice(0,6).toUpperCase().padEnd(6,'0')}
+function bestNet(){
+  const h=DB.history; const ph=parseFloat(DB.user.hcp); const hc=isFinite(ph)?ph:0;
+  if(!h.length)return null;
+  const best=Math.min(...h.map(r=>r.total));
+  return {total:best, net:best-hc, rounds:h.length};
+}
+function seededGroup(name){
+  const u=DB.user;
+  return { name, code:genCode(), createdYou:true,
+    members:[
+      {name:u.first+' '+u.last, hcp:u.hcp, color:'#0f7a47', you:true},
+      {name:'Mick Brennan', hcp:'12', color:'#e0a800', net:71},
+      {name:'John Murphy',  hcp:'18', color:'#3a9ad0', net:74}
+    ],
+    feed:[
+      {id:'seed1', who:'Mick Brennan', color:'#e0a800', course:'Tralee',
+        grade:'B−', text:'"Quietly competent." Putted like a man who has a dinner reservation.',
+        reactions:{'😂':5,'👏':2}}
+    ] };
+}
+function createGroup(){
+  const name=(document.getElementById('g_name')?.value||'').trim()||'My Golf Group';
+  DB.group=seededGroup(name); toast('Group created 🎉'); nav('group');
+}
+function joinGroup(){
+  const code=(document.getElementById('g_code')?.value||'').trim().toUpperCase();
+  if(code.length<4)return toast('Enter the code your mate sent you');
+  const g=seededGroup('Sunday Hackers 🍺'); g.code=code; g.createdYou=false;
+  DB.group=g; toast('Joined the group 🍺'); nav('group');
+}
+function inviteGroup(){
+  const g=DB.group; const link='https://golfmate.app/join/'+g.code;
+  const msg=`Join my Golf Mate group "${g.name}" 👉 ${link}\n(or enter code ${g.code} in the app)`;
+  if(navigator.share){navigator.share({title:'Golf Mate',text:msg}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(msg).then(()=>toast('Invite copied — send it on 📲')).catch(()=>toast('Code: '+g.code));}
+  else toast('Invite code: '+g.code);
+}
+function leaveGroup(){ if(confirm('Leave this group?')){DB.group=null;nav('group');} }
+function shareToGroup(id){
+  let g=DB.group;
+  if(!g){ g=seededGroup('My Golf Group'); DB.group=g; }
+  const r=DB.history.find(x=>x.id===id)||DB.history[0]; if(!r)return;
+  g=DB.group;
+  const s=r.aiSummary||r.summary;
+  const item={ id:'p'+Date.now(), who:(DB.user.first+' '+DB.user.last).trim()||'You', color:'#0f7a47', course:r.courseName.split('—')[0].trim(),
+    grade:s.grade, text:s.quip.replace(/<[^>]+>/g,''), reactions:{'😂':0,'💀':0,'🍺':0} };
+  g.feed.unshift(item);
+  DB.group=g; cloudPostFeed(g.code,item); toast('Posted to '+g.name+' 🍺'); nav('group');
+}
+function reactFeed(fid,emoji){
+  const g=DB.group; const item=g&&g.feed?g.feed.find(f=>f.id===fid):null;
+  let n;
+  if(item){ item.reactions[emoji]=(item.reactions[emoji]||0)+1; DB.group=g; n=item.reactions[emoji]; }
+  const b=document.getElementById('rx_'+fid+'_'+emoji);
+  if(b){ if(n==null){ const cur=parseInt((b.textContent.match(/\d+/)||[0])[0],10)||0; n=cur+1; } b.textContent=emoji+' '+n; }
+}
+function screenGroup(){
+  const g=DB.group;
+  if(!g){
+    app.innerHTML=`<div class="pad">
+      <h1>Your group</h1>
+      <p>Share your rounds and savage summaries with your golf buddies. Create a group, or join one with a code.</p>
+      <div class="card">
+        <div class="field" style="margin:0 0 12px"><label>Create a group</label>
+          <input id="g_name" placeholder="e.g. Sunday Hackers"></div>
+        <button class="btn sm" onclick="createGroup()">＋ Create group</button>
+      </div>
+      <div class="card">
+        <div class="field" style="margin:0 0 12px"><label>Join with a code</label>
+          <input id="g_code" placeholder="6-character code" maxlength="6" style="text-transform:uppercase;letter-spacing:3px"></div>
+        <button class="btn ghost sm" onclick="joinGroup()">Join group</button>
+      </div>
+      <button class="btn ghost sm" onclick="nav('leaderboard')">🌍 Global leaderboard — see the best players</button>
+    </div>${tabbar('group')}`;
+    return;
+  }
+  // leaderboard: demo members have a fixed net; you computed from your best round
+  const mine=bestNet();
+  const rows=g.members.map(m=>{
+    const net = m.you ? (mine?mine.net:null) : m.net;
+    const roundsTxt = m.you ? (mine?mine.rounds+' rounds':'no rounds yet') : 'h\'cap '+m.hcp;
+    return {name:m.name, color:m.color, you:!!m.you, net, roundsTxt};
+  }).sort((a,b)=>(a.net==null?999:a.net)-(b.net==null?999:b.net));
+
+  app.innerHTML=`<div class="pad">
+    <div class="topbar"><h1 style="margin:0">Your group</h1>
+      <span class="pill" onclick="leaveGroup()" style="cursor:pointer">Leave</span></div>
+    <div class="group-head">
+      <div class="nm">${esc(g.name)}</div>
+      <div class="sub">${g.members.length} members · net leaderboard</div>
+      <div class="invite">🔗 ${esc(g.code)} <button onclick="inviteGroup()">Invite a mate</button></div>
+    </div>
+    <div class="label-strip">Leaderboard</div>
+    ${rows.map((m,i)=>`<div class="member">
+      <div class="rank">${i+1}</div>
+      <div class="av" style="background:${m.color}">${m.you?initials(m.name):initials(m.name)}</div>
+      <div class="info"><div class="n">${esc(m.name.split(' ')[0])} ${esc((m.name.split(' ')[1]||''))} ${m.you?'<span class="muted">(you)</span>':''}</div>
+        <div class="s">${m.roundsTxt}</div></div>
+      <div class="score">${m.net==null?'—':'Net '+m.net}</div>
+    </div>`).join('')}
+    <div class="label-strip">Latest in the group ${CLOUD.on()?'<span class="muted" style="text-transform:none;letter-spacing:0">· live</span>':''}</div>
+    <div id="feedBody">${renderFeedItems(g.feed)}</div>
+    <button class="btn" style="margin-top:8px" onclick="nav('leaderboard')">🌍 Global leaderboard</button>
+    <button class="btn ghost sm" style="margin-top:12px" onclick="nav('courses')">⛳️ Play a round to share</button>
+  </div>${tabbar('group')}`;
+  if(CLOUD.on()) loadGroupFeed(g.code);
+}
+function renderFeedItems(items){
+  if(!items||!items.length) return `<div class="banner">📭 <div>No rounds shared yet. Finish a round and tap <b>Post to group</b> on your summary.</div></div>`;
+  return items.map(f=>{ const rx=f.reactions||{'😂':0,'💀':0,'🍺':0}; const txt=f.text!=null?f.text:(f.body||'');
+    return `<div class="feed-item">
+      <div class="who">${esc(f.who)} · ${esc(f.course||'')}<span class="grade">${esc(f.grade||'')}</span></div>
+      <div class="txt">“${esc(txt)}”</div>
+      <div class="react">
+        ${Object.keys(rx).map(e=>`<button id="rx_${f.id}_${e}" onclick="reactFeed('${f.id}','${e}')">${e} ${rx[e]}</button>`).join('')}
+      </div></div>`; }).join('');
+}
+async function loadGroupFeed(code){
+  const rows=await cloudFetchFeed(code);
+  const body=document.getElementById('feedBody');
+  if(rows && body){ body.innerHTML=renderFeedItems(rows); }
+}
+
+/* ===================== GLOBAL LEADERBOARD (cloud) ===================== */
+function screenLeaderboard(){
+  const connected=CLOUD.on();
+  app.innerHTML=`<div class="pad">
+    <div class="topbar"><button class="back" onclick="nav('group')">‹ Group</button><span class="pill">🌍 Everyone</span></div>
+    <h1>Global leaderboard</h1>
+    ${connected
+      ? `<p class="muted">Best rounds across everyone on Golf Mate. Net = score vs par, adjusted for handicap — lower is better. Tap a player to see how they did it.</p>
+         <div id="lbBody"><div class="banner">⏳ <div>Loading the leaderboard…</div></div></div>`
+      : `<div class="banner">☁️ <div><b>Cloud not connected yet.</b> This board compares you against every other player. Follow <b>GOLF-MATE-BACKEND-SETUP.md</b> in your project folder to switch it on.</div></div>
+         <div class="card"><div class="muted" style="font-size:13px">Preview of what it'll look like:</div>
+           ${[['Mick Brennan','12','71','A'],['You','14','74','B−'],['John Murphy','18','79','C']].map((m,i)=>`
+             <div class="member"><div class="rank">${i+1}</div>
+               <div class="av" style="background:${i===0?'#e0a800':'#0f7a47'}">${initials(m[0])}</div>
+               <div class="info"><div class="n">${esc(m[0])} <span class="muted">h'cap ${m[1]}</span></div><div class="s">grade ${m[3]}</div></div>
+               <div class="score">${m[2]}</div></div>`).join('')}
+         </div>`}
+  </div>${tabbar('group')}`;
+  if(connected) loadLeaderboard();
+}
+async function loadLeaderboard(){
+  const body=document.getElementById('lbBody'); if(!body)return;
+  try{
+    const rows=await cloudFetchLeaderboard();
+    if(!rows.length){ body.innerHTML=`<div class="banner">🏌️ <div>No rounds posted yet — finish a round and you'll be the first on the board.</div></div>`; return; }
+    body.innerHTML=rows.map((m,i)=>`<div class="member" onclick='showPlayer(${JSON.stringify(m).replace(/'/g,"&#39;")})' style="cursor:pointer">
+      <div class="rank">${i+1}</div>
+      <div class="av" style="background:${i===0?'#e0a800':'#0f7a47'}">${initials(m.name||'?')}</div>
+      <div class="info"><div class="n">${esc(m.name||'Player')} <span class="muted">h'cap ${esc(String(m.handicap??'—'))}</span></div>
+        <div class="s">${esc((m.course||'').split('—')[0].trim())} · ${m.toPar>=0?'+':''}${m.toPar} · grade ${esc(m.grade||'-')}</div></div>
+      <div class="score">${m.total}</div></div>`).join('');
+  }catch(e){
+    body.innerHTML=`<div class="banner">⚠️ <div>Couldn't load the leaderboard (${esc(e.message)}). Double-check your keys and the SQL policies in the setup guide.</div></div>`;
+  }
+}
+function showPlayer(m){
+  const q=(m.summary&&m.summary.quip?m.summary.quip:'').replace(/<[^>]+>/g,'');
+  alert(`${m.name} — ${m.total} (${m.toPar>=0?'+':''}${m.toPar}), grade ${m.grade}\nHandicap ${m.handicap??'—'} · ${m.course||''}\n\n${q}`);
+}
+
+/* ===================== INSIGHT ENGINE ===================== */
+// Attributes shots lost to tee / approach / short game / putting from the round's
+// logged fairways, greens, putts and penalties. Heuristic (not tour strokes-gained),
+// but the relative ranking — i.e. which part is costing you most — is what matters.
+function computeInsights(holes){
+  const H=holes.length;
+  const putts=holes.reduce((s,h)=>s+(h.putts||0),0);
+  const threePutts=holes.filter(h=>(h.putts||0)>=3).length;
+  const gir=holes.filter(h=>(h.score-(h.putts||0))<=(h.par-2)).length;
+  const answered=holes.filter(h=>h.par>3 && ['hit','left','right','short'].includes(h.fairway));
+  const fwHit=answered.filter(h=>h.fairway==='hit').length;
+  const missedFw=answered.length-fwHit;
+  const penalties=holes.reduce((s,h)=>s+(h.clubs||[]).filter(c=>c==='Penalty').length,0);
+  const greensMissed=H-gir;
+  const scrambleOpps=greensMissed;
+  const scrambleSaves=holes.filter(h=> (h.score-(h.putts||0))>(h.par-2) && (h.score-h.par)<=0).length;
+  const puttLost=putts-1.9*H;
+  const teeLost=missedFw*0.45 + penalties*1.0;
+  const approachLost=Math.max(0, greensMissed-missedFw)*0.5;
+  const shortLost=Math.max(0,(scrambleOpps-scrambleSaves))*0.2;
+  const cats=[
+    {key:'tee',label:'Off the tee',icon:'🏌️',lost:teeLost,
+      line: answered.length? `${fwHit}/${answered.length} fairways found${penalties?`, ${penalties} penalty shot${penalties>1?'s':''}`:''}.` : 'No tee shots logged this round.'},
+    {key:'approach',label:'Approach play',icon:'🎯',lost:approachLost,
+      line:`${gir} green${gir===1?'':'s'} hit in regulation out of ${H}.`},
+    {key:'short',label:'Around the green',icon:'⛳️',lost:shortLost,
+      line:`${scrambleSaves}/${scrambleOpps||0} up-and-downs saved when you missed the green.`},
+    {key:'putt',label:'Putting',icon:'🥅',lost:puttLost,
+      line:`${putts} putts, ${threePutts} three-putt${threePutts===1?'':'s'}.`}
+  ];
+  const leak=cats.reduce((a,b)=>b.lost>a.lost?b:a);
+  return {cats, leak, meta:{H,putts,threePutts,gir,fwHit,answered:answered.length,missedFw,penalties,scrambleSaves,scrambleOpps}};
+}
+function insightsAgg(history){
+  if(!history.length)return null;
+  const per=history.map(r=>computeInsights(r.holes));
+  const keys=['tee','approach','short','putt'];
+  const cats=keys.map(k=>{
+    const ref=per[0].cats.find(c=>c.key===k);
+    const series=per.map(p=>p.cats.find(c=>c.key===k).lost).reverse(); // oldest -> newest
+    const avg=series.reduce((s,v)=>s+v,0)/series.length;
+    let dir='flat';
+    if(series.length>=2){const half=Math.floor(series.length/2);
+      const early=series.slice(0,half).reduce((s,v)=>s+v,0)/Math.max(1,half);
+      const late=series.slice(half).reduce((s,v)=>s+v,0)/Math.max(1,series.length-half);
+      dir = late<early-0.3?'down':late>early+0.3?'up':'flat';}
+    return {key:k,label:ref.label,icon:ref.icon,avg,series,dir};
+  });
+  const leak=cats.reduce((a,b)=>b.avg>a.avg?b:a);
+  return {cats,leak,rounds:history.length};
+}
+function spark(series,color){
+  let s=series.slice(); if(s.length<2)s=[s[0]||0,s[0]||0];
+  const mn=Math.min(...s),mx=Math.max(...s),rng=Math.max(0.6,mx-mn);
+  const pts=s.map((v,i)=>`${2+i*(116/(s.length-1))},${5+(1-(v-mn)/rng)*22}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 120 32"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function fixAdvice(leak,m){
+  if(leak.lost<0.5)return {h:'Nothing glaring — keep doing what you\'re doing',p:`No single part of your game bled shots this round. Keep logging and we\'ll spot the smaller patterns over time.`};
+  if(leak.key==='tee')return {h:'Tame the driver on the tight holes',p:`You found ${m.fwHit} of ${m.answered} fairways${m.penalties?` and dropped ${m.penalties} penalty shot${m.penalties>1?'s':''}`:''}. Try 3-wood on the 4–6 tightest tees next round — straighter beats longer, and it's worth roughly ${Math.max(1,Math.round(leak.lost))} shots.`};
+  if(leak.key==='approach')return {h:'Take one more club into greens',p:`Only ${m.gir} green${m.gir===1?'':'s'} hit in regulation. Most amateurs come up short — aim at the centre of the green and club up. More greens means fewer scrambles and less stress.`};
+  if(leak.key==='short')return {h:'Bank some short-game reps',p:`You got up-and-down ${m.scrambleSaves} of ${m.scrambleOpps} times. Fifteen minutes chipping to a target before you tee off turns those bogeys into pars.`};
+  return {h:'Tidy up the putting',p:`${m.putts} putts with ${m.threePutts} three-putt${m.threePutts===1?'':'s'}. Work lag putts from distance — wiping out three-putts alone is worth about ${Math.max(1,Math.round(leak.lost))} shots a round.`};
+}
+function screenInsights(){
+  const r=DB.history.find(x=>x.id===PARAM)||DB.history[0];
+  if(!r)return nav('home');
+  const ins=computeInsights(r.holes);
+  const maxAbs=Math.max(2,...ins.cats.map(c=>Math.abs(c.lost)));
+  const fix=fixAdvice(ins.leak,ins.meta);
+  const bar=c=>{const w=Math.min(48,Math.abs(c.lost)/maxAbs*48);
+    return `<div class="sg-track"><div class="zero"></div>${c.lost>=0?`<div class="barL" style="width:${w}%"></div>`:`<div class="barR" style="width:${w}%"></div>`}</div>`;};
+  const leakBig = ins.leak.lost>=0.5
+    ? `Biggest leak: ${ins.leak.label}<br><span style="color:#ff8b80">~${ins.leak.lost.toFixed(1)} shots lost</span>`
+    : `No glaring leak<br><span style="color:#9fe870">a tidy, balanced round</span>`;
+  app.innerHTML=`<div class="pad">
+    <div class="topbar"><button class="back" onclick="nav('summary','${r.id}')">‹ Summary</button>
+      <span class="pill">${esc(r.courseName.split('—')[0].trim())} · ${r.total}</span></div>
+    <h1>Where your shots went</h1>
+    <div class="leak-hero">
+      <div class="cap">You played to ${r.toPar>=0?'+':''}${r.toPar}. Here's the autopsy 🔪</div>
+      <div style="display:flex;align-items:flex-end;gap:12px;margin-top:8px">
+        <div class="lost">${ins.leak.icon}</div>
+        <div style="padding-bottom:4px;color:#fff;font-weight:700;font-size:15px">${leakBig}</div>
+      </div>
+      <div class="sub">Estimated from the fairways, greens and putts you logged this round.</div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:2px">Shots lost by part of the game</h2>
+      <div class="muted" style="font-size:13px;margin-bottom:16px">Bar left = cost you shots · right = gained you shots</div>
+      ${ins.cats.map(c=>`
+        <div class="sg-row"><div class="ico">${c.icon}</div><div class="body">
+          <div class="top"><span>${c.label}</span><span class="v ${c.lost>0.3?'bad':c.lost<-0.3?'good':''}">${c.lost>=0?'−':'+'}${Math.abs(c.lost).toFixed(1)}</span></div>
+          ${bar(c)}</div></div>
+        <div class="insight-line">${c.line}</div>`).join('')}
+    </div>
+    <div class="fix-card">
+      <div class="tagline">★ This week's one thing</div>
+      <h2 style="margin:0 0 6px">${fix.h}</h2>
+      <p style="margin:0;color:var(--ink);line-height:1.5">${fix.p}</p>
+    </div>
+    <button class="btn ghost" onclick="nav('stats')">📈 See the trend across all your rounds ›</button>
+  </div>${tabbar('stats')}`;
+}
+
+/* ===================== STATS ===================== */
+function aggregate(hist){
+  if(!hist.length)return{rounds:0};
+  const n=hist.length;
+  const avg=Math.round(hist.reduce((s,r)=>s+r.total,0)/n);
+  const best=Math.min(...hist.map(r=>r.total));
+  const fwPct=Math.round(hist.reduce((s,r)=>s+r.fwPct,0)/n);
+  const avgPutts=Math.round(hist.reduce((s,r)=>s+r.putts,0)/n);
+  const avgGir=Math.round(hist.reduce((s,r)=>s+r.gir,0)/n);
+  return{rounds:n,avg,best,fwPct,avgPutts,avgGir};
+}
+function screenStats(){
+  const hist=DB.history, agg=aggregate(hist);
+  if(!hist.length){app.innerHTML=`<div class="pad"><h1>Your stats</h1>
+    <div class="banner">📈 <div>Play (or simulate) a round and your stats build up here automatically.</div></div>
+    <button class="btn" onclick="nav('courses')">Start a round</button></div>${tabbar('stats')}`;return}
+  // worst-hole leak across history (avg over par per hole number on the most-played course)
+  const trend=hist.slice(0,8).map(r=>r.total).reverse();
+  const mn=Math.min(...trend),mx=Math.max(...trend),rng=Math.max(1,mx-mn);
+  const pts=trend.map((t,i)=>`${20+i*(280/Math.max(1,trend.length-1))},${20+(1-(t-mn)/rng)*90}`).join(' ');
+  app.innerHTML=`<div class="pad">
+    <h1>Your game, x-rayed</h1>
+    <div class="stat-grid" style="margin-bottom:16px">
+      <div class="stat"><div class="n">${agg.rounds}</div><div class="l">Rounds</div></div>
+      <div class="stat"><div class="n">${agg.avg}</div><div class="l">Avg score</div></div>
+      <div class="stat"><div class="n">${agg.best}</div><div class="l">Best round</div></div>
+      <div class="stat"><div class="n">${agg.avgPutts}</div><div class="l">Avg putts</div></div>
+    </div>
+    <div class="card"><h2 style="margin-bottom:2px">Scoring trend</h2>
+      <div class="muted" style="font-size:13px;margin-bottom:8px">Total score · last ${trend.length} rounds (lower = better)</div>
+      <svg viewBox="0 0 320 130" style="width:100%">
+        <polyline points="${pts}" fill="none" stroke="#0f7a47" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${trend.map((t,i)=>{const x=20+i*(280/Math.max(1,trend.length-1)),y=20+(1-(t-mn)/rng)*90;
+          return `<circle cx="${x}" cy="${y}" r="4" fill="#0f7a47"/><text x="${x}" y="${y-9}" font-size="10" font-weight="700" fill="#6b7d74" text-anchor="middle">${t}</text>`}).join('')}
+      </svg></div>
+    ${(()=>{ const ag=insightsAgg(hist); if(!ag)return '';
+      const arrow=d=>d==='down'?' ▼':d==='up'?' ▲':'';
+      return `<div class="card"><h2 style="margin-bottom:2px">Where you're leaking shots</h2>
+        <div class="muted" style="font-size:13px;margin-bottom:12px">Avg shots lost per round across ${ag.rounds} round${ag.rounds===1?'':'s'} · with trend</div>
+        ${ag.cats.map(c=>`<div class="trend-mini">
+          <div class="nm">${c.icon} ${c.label}</div>
+          ${spark(c.series, c.dir==='down'?'#0f7a47':c.dir==='up'?'#d6453a':'#9aa8a1')}
+          <div class="delta ${c.dir==='down'?'down':c.dir==='up'?'up':''}">${c.avg>=0?'−':'+'}${Math.abs(c.avg).toFixed(1)}${arrow(c.dir)}</div>
+        </div>`).join('')}
+        <div class="muted" style="font-size:13px;margin-top:12px">${aggVerdict(ag)}</div>
+      </div>
+      <button class="btn" onclick="nav('insights','${hist[0].id}')">🔪 Break down your last round ›</button>`;
+    })()}
+  </div>${tabbar('stats')}`;
+}
+function aggVerdict(ag){
+  const leak=ag.leak;
+  if(leak.avg<0.5)return `Nicely balanced — no single part of your game is bleeding shots. Keep logging and we'll surface the finer patterns.`;
+  const trendTxt = leak.dir==='down'?", and it's <b style='color:var(--green)'>improving</b> — keep at it"
+    : leak.dir==='up'?", and it's <b style='color:var(--bad)'>getting worse</b>" : "";
+  return `Your <b style="color:var(--bad)">${leak.label.toLowerCase()}</b> is the biggest persistent leak — about ${leak.avg.toFixed(1)} shots a round${trendTxt}.`;
+}
+function leakBar(name,pct,bad){pct=Math.max(4,Math.min(100,pct));
+  return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:5px"><span>${name}</span></div>
+    <div style="height:14px;background:#eef3f0;border-radius:8px;overflow:hidden">
+      <div style="height:100%;width:${pct}%;border-radius:8px;background:${bad?'linear-gradient(90deg,#d6453a,#f0a23a)':'linear-gradient(90deg,#0f7a47,#9fe870)'}"></div></div></div>`}
+function leakVerdict(a){
+  if(a.fwPct<50)return `Your <b style="color:var(--bad)">tee shots</b> are the biggest leak. Fixing the driver is worth the most shots, fastest.`;
+  if(a.avgPutts>34)return `The <b style="color:var(--bad)">putter</b> is costing you. A few range-mat drills would pay off.`;
+  return `Pretty balanced. Marginal gains everywhere — keep logging and the patterns sharpen.`;
+}
+
+/* ===================== PROFILE ===================== */
+function screenProfile(){
+  const u=DB.user;
+  app.innerHTML=`<div class="pad">
+    <button class="back" onclick="nav('home')">‹ Home</button>
+    <h1>${esc(u.first)} ${esc(u.last)}</h1>
+    <div class="card">
+      <div class="field" style="margin:0 0 12px"><label>Playing handicap</label><input id="p_hcp" value="${esc(u.hcp)}"></div>
+      <div class="field" style="margin:0"><label>Course handicap <span class="muted" style="font-weight:600">(optional — comps only)</span></label><input id="p_chcp" inputmode="numeric" placeholder="Leave blank unless you have one" value="${esc(u.chcp)}"></div>
+    </div>
+    <button class="btn sm" onclick="saveProfile()">Save</button>
+    <button class="btn ghost sm" style="margin-top:12px" onclick="if(confirm('Clear all rounds on this phone?')){DB.history=[];toast('History cleared');nav('home')}">Clear round history</button>
+    <button class="btn ghost sm" style="margin-top:12px" onclick="logout()">Log out (keeps your profile)</button>
+    <button class="btn ghost sm" style="margin-top:12px;color:var(--bad);border-color:#f0c4c0" onclick="if(confirm('Wipe this profile and all rounds on this phone? This cannot be undone.')){localStorage.clear();location.reload()}">Wipe profile</button>
+    <div class="card" style="display:flex;align-items:center;gap:12px;margin-top:18px">
+      <div style="font-size:22px">${CLOUD.on()?'☁️':'📱'}</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:14px">${CLOUD.on()?'Cloud sync: connected':'Cloud sync: off (local only)'}</div>
+        <div class="muted" style="font-size:12px">${CLOUD.on()?'Your rounds sync and the global leaderboard is live.':'Add your Supabase keys (see the setup guide) to sync & compare.'}</div></div>
+    </div>
+  </div>${tabbar('home')}`;
+}
+function saveProfile(){const u=DB.user;u.hcp=$('#p_hcp').value.trim();u.chcp=$('#p_chcp').value.trim();DB.user=u;toast('Saved');nav('home')}
+
+/* ===================== SIMULATE (demo) ===================== */
+function simulateRound(){
+  const c=COURSES[Math.floor(Math.random()*COURSES.length)];
+  const someClubs=['Driver','3 wood','Hybrid','7 iron','9 iron','Sand','Putter'];
+  const round={ id:'r'+Date.now(), courseId:c.id, courseName:c.name, date:dateStr(), cur:c.holes.length-1,
+    holes:c.holes.map(h=>{
+      const r=Math.random();
+      const over = r<0.12?-1 : r<0.45?0 : r<0.75?1 : r<0.92?2 : 3;
+      const score=Math.max(2,h.par+over);
+      const putts=Math.min(score-1, over>=2?3:Math.random()<0.2?1:2);
+      const fairway = h.par===3?'na':(Math.random()<0.45?'hit':(Math.random()<0.5?'left':'right'));
+      const clubs=[]; for(let k=0;k<Math.min(score, h.par+1);k++)clubs.push(someClubs[Math.floor(Math.random()*someClubs.length)]);
+      return {n:h.n,par:h.par,yds:h.yds,si:h.si,score,putts,fairway,clubs,_done:true};
+    }) };
+  const result=computeRound(round,c);
+  const hist=DB.history; hist.unshift(result); DB.history=hist;
+  toast('Demo round added 🎲'); nav('summary',result.id);
+}
+
+/* ===================== TABBAR ===================== */
+function tabbar(active){
+  const t=(id,label,path,on)=>`<button class="tab ${active===on?'on':''}" onclick="nav('${id}')">${path}<span>${label}</span></button>`;
+  return `<div class="tabbar">
+    ${t('home','Home','<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>','home')}
+    ${t('stats','Stats','<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-9"/></svg>','stats')}
+    ${t('courses','Play','<svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>','courses')}
+    ${t('group','Group','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20c0-3 3-5 7-5M15 7a3 3 0 010 6M16 20c0-3-2.5-5-5.5-5"/></svg>','group')}
+  </div>`;
+}
+
+/* ===================== BOOT ===================== */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+render();
+</script>
+</body>
+</html>
